@@ -34,12 +34,6 @@ class GalleryViewer extends HTMLElement {
                         <circle cx="12" cy="13" r="4"/>
                     </svg>
                     <h2 id="album">Photos</h2>
-                    <a class="original" target="_blank" rel="noopener noreferrer" hidden
-                       aria-label="Open original photo in a new tab" title="Open original photo">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M14 4h6v6m0-6-9 9m-1-8H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/>
-                        </svg>
-                    </a>
                 </header>
                 <div class="frame">
                     <div class="viewfinder">
@@ -147,7 +141,6 @@ class GalleryViewer extends HTMLElement {
         const photo = this.get('.photo');
         const status = this.get('[role="status"]');
         const retry = this.get('.retry');
-        const original = this.get<HTMLAnchorElement>('.original');
         const caption = this.get('.caption');
 
         const controls = this.get('.controls');
@@ -158,7 +151,6 @@ class GalleryViewer extends HTMLElement {
         caption.textContent = current?.caption ?? '';
         caption.scrollTop = 0;
         retry.hidden = true;
-        original.hidden = !current;
 
         if (!current) {
             photo.removeAttribute('aria-busy');
@@ -167,7 +159,6 @@ class GalleryViewer extends HTMLElement {
             return;
         }
 
-        original.href = current.src;
         status.textContent = 'Loading photo…';
         photo.setAttribute('aria-busy', 'true');
 

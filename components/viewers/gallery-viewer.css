@@ -26,10 +26,10 @@
 
 header {
     grid-area: title;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    padding: 10px 68px 10px 20px;
+    display: grid;
+    /* Balance the camera icon against the dialog's close button. */
+    grid-template-columns: 68px minmax(0, 1fr) 68px;
+    place-items: center;
     min-height: 68px;
     color: var(--accent, inherit);
 }
@@ -37,6 +37,7 @@ header {
 h2 {
     font: 550 1rem/1.3 Archivo, system-ui, sans-serif;
     margin: 0;
+    text-align: center;
     overflow-wrap: anywhere;
 }
 
@@ -124,7 +125,7 @@ h2 {
     color: var(--ink, #302820);
 }
 
-button, .original {
+button {
     display: grid;
     place-items: center;
     min-width: 44px;
@@ -137,14 +138,11 @@ button, .original {
     cursor: pointer;
 }
 
-.original { border: none; margin-inline-start: auto; }
 svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.original svg { width: 18px; }
-.camera { flex-shrink: 0; }
-button:focus-visible, a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 
 @media (hover: hover) {
-    button:hover, .original:hover {
+    button:hover {
         background: color-mix(in srgb, currentColor 10%, transparent);
     }
 }
@@ -153,7 +151,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid currentColor; outline
 @media (orientation: landscape) and (max-height: 599px) {
     .gallery {
         grid-template:
-            "title image ." 68px
+            ". image ." 68px
             "prev image next" minmax(44px, 1fr)
             "count caption ." minmax(52px, auto)
             / 68px minmax(0, 1fr) 68px;
@@ -172,9 +170,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid currentColor; outline
         font-size: .9375rem;
         max-height: max(20dvh, 4.5em); /* Allow three lines on short screens. */
     }
-    header { padding: 0; }
-    .camera { display: none; }
-    h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    header { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
 }
 
 @media (min-width: 900px) and (min-height: 600px) and (forced-colors: none) {
@@ -184,10 +180,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid currentColor; outline
         --ink: #faf0db;
         --accent: var(--gold);
         color: var(--ink);
+        /* Equal side tracks keep the caption centered even for a single photo. */
         grid-template:
             "image image image" auto
             "title caption controls" minmax(74px, auto)
-            / minmax(202px, 1fr) minmax(0, 3fr) auto;
+            / minmax(202px, 1fr) minmax(0, 3fr) minmax(202px, 1fr);
         align-items: center;
         width: min(94vw, calc((100vh - 132px) * 1.79167));
         width: min(94vw, calc((100dvh - 132px) * 1.79167));
@@ -203,7 +200,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid currentColor; outline
     }
 
     .viewfinder { inset: 17% 13%; color: #261f19; color-scheme: only light; }
-    header { padding: 8px 0 8px 20px; }
+    header { display: flex; gap: 8px; padding: 8px 0 8px 20px; }
     .caption { max-height: 72px; margin: 8px 0; }
-    .controls { padding: 0 16px; gap: 10px; }
+    .controls { justify-self: end; padding: 0 16px; gap: 10px; }
 }

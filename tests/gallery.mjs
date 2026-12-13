@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+async function checkCentered(gallery, selector = '.caption') {
+    const offset = await gallery.locator(selector).evaluate(label => {
+        const image = label.getRootNode().querySelector('.photo img').getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const text = range.getBoundingClientRect();
+        return (text.left + text.right - image.left - image.right) / 2;
+    });
+    assert.ok(Math.abs(offset) < 1, `${selector} is ${offset}px off the photo center`);
+}
+
 export async function checkGallery(page, baseURL) {
     const gallery = page.locator('gallery-viewer');
     const photo = gallery.locator('.photo:not([aria-busy]) img');
@@ -10,6 +21,13 @@ export async function checkGallery(page, baseURL) {
 
     await page.goto(iceland + '1');
     await photo.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await gallery.locator('header a, header button').count(), 0);
+    await checkCentered(gallery, '#album');
+    await checkCentered(gallery);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await checkCentered(gallery);
+    await page.setViewportSize({ width: 390, height: 844 });
     const frame = await gallery.locator('.frame').elementHandle();
     const caption = await gallery.locator('.caption').innerText();
     assert.ok(caption.trim());
@@ -65,6 +83,7 @@ export async function checkGallery(page, baseURL) {
     await page.goto(iceland + (images.indexOf(longest) + 1));
     await gallery.locator('.caption').filter({ hasText: longest.caption }).waitFor();
     await photo.waitFor();
+    await checkCentered(gallery);
     assert.ok(await gallery.locator('.caption').evaluate(el => el.scrollHeight <= el.clientHeight + 1),
         'A three-line caption should fit without a nested scroll');
     assert.ok((await photo.boundingBox()).height >= 230);
@@ -82,6 +101,7 @@ export async function checkGallery(page, baseURL) {
     await page.setViewportSize({ width: 768, height: 1024 });
     await gallery.locator('.show-edges').waitFor({ state: 'detached' });
     await page.setViewportSize({ width: 1280, height: 720 });
+    await checkCentered(gallery);
     assert.ok(await gallery.locator('.frame').evaluate(el =>
         getComputedStyle(el).backgroundImage.includes('camera-viewfinder')));
     assert.equal(await stage.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
