@@ -44,7 +44,7 @@ async function checkScene(page) {
     await page.locator('summary').tap();
     assert.equal(await page.locator('.hint').count(), 0);
     await page.locator('[data-spot="iceland-mountains"]').tap();
-    await page.locator('gallery-viewer img').waitFor();
+    await page.locator('gallery-viewer .photo img').waitFor();
     await page.keyboard.press('Escape');
     await page.waitForURL(base);
     await page.locator('summary:focus').waitFor();

@@ -4,11 +4,12 @@ import styles from './gallery-viewer.css?inline';
 
 interface GalleryImage {
     src: string;
+    thumbnail: string;
     srcset?: string;
     caption?: string;
     alt?: string;
-    width?: number;
-    height?: number;
+    width: number;
+    height: number;
 }
 
 interface GalleryData {
@@ -21,7 +22,17 @@ class GalleryViewer extends HTMLElement {
     private position = 0;
     private pending?: HTMLImageElement;
     private swipe?: { id: number; x: number; y: number };
-    private readonly observer = new ResizeObserver(() => this.fitCameraEdges());
+    private readonly observer = new ResizeObserver(() => {
+        this.fitCameraEdges();
+        this.syncFilmstrip();
+    });
+    private readonly thumbnails = new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+            if (!isIntersecting || !(target instanceof HTMLImageElement)) continue;
+            target.src = target.dataset.src!;
+            this.thumbnails.unobserve(target);
+        }
+    });
 
     constructor() {
         super();
@@ -45,6 +56,7 @@ class GalleryViewer extends HTMLElement {
                     </div>
                 </div>
                 <p class="caption" aria-live="polite" aria-atomic="true"></p>
+                <div class="filmstrip" role="group" aria-label="Choose a photo"></div>
                 <navigation-arrows class="controls">
                     <output class="count" aria-label="Photo position"></output>
                 </navigation-arrows>
@@ -87,7 +99,9 @@ class GalleryViewer extends HTMLElement {
     }
 
     set data(value: GalleryData) {
+        this.clearFilmstrip();
         this.images = value.images;
+        this.get('.filmstrip').hidden = this.images.length <= 1 || this.images.some(photo => !photo.thumbnail);
         this.index = this.position;
     }
 
@@ -101,22 +115,61 @@ class GalleryViewer extends HTMLElement {
 
     connectedCallback(): void {
         this.observer.observe(this.get('.viewfinder'));
+        this.observer.observe(this.get('.filmstrip'));
         this.render();
     }
 
     disconnectedCallback(): void {
         this.observer.disconnect();
+        this.clearFilmstrip();
         this.cancelLoad();
         this.swipe = undefined;
     }
 
-    // With object-fit: contain, only the unused space above and below the
-    // actual photo can carry the two strips of the original camera artwork.
+    private clearFilmstrip() {
+        this.thumbnails.disconnect();
+        this.get('.filmstrip').replaceChildren();
+    }
+
+    // Build the strip only on screens with spare height. Load just the visible previews.
+    private syncFilmstrip() {
+        const strip = this.get('.filmstrip');
+        if (!strip.clientWidth || !this.images.length) return;
+        if (!strip.childElementCount) {
+            this.images.forEach((photo, index) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.tabIndex = -1;
+                button.setAttribute('aria-label', `Photo ${index + 1}. ${photo.alt ?? photo.caption ?? ''}`);
+                button.addEventListener('click', () => this.goTo(index));
+                const preview = new Image();
+                preview.alt = '';
+                preview.dataset.src = photo.thumbnail;
+                preview.fetchPriority = 'low';
+                button.append(preview);
+                strip.append(button);
+                this.thumbnails.observe(preview);
+            });
+        }
+        const previous = strip.querySelector<HTMLButtonElement>('[aria-current]');
+        if (previous) {
+            previous.removeAttribute('aria-current');
+            previous.tabIndex = -1;
+        }
+        const current = strip.children[this.index] as HTMLButtonElement;
+        current.setAttribute('aria-current', 'true');
+        current.tabIndex = 0;
+        if (strip.matches(':focus-within')) current.focus({ preventScroll: true });
+        strip.scrollLeft = current.offsetLeft + (current.offsetWidth - strip.clientWidth) / 2;
+    }
+
+    // Use the manifest dimensions. WebKit can briefly report zero natural
+    // width while switching srcset candidates during rotation.
     private fitCameraEdges() {
         const stage = this.get('.viewfinder');
-        const image = stage.querySelector('img');
+        const current = this.images[this.index];
         const width = stage.clientWidth;
-        const photoHeight = image?.naturalWidth ? width * image.naturalHeight / image.naturalWidth : Infinity;
+        const photoHeight = current && stage.querySelector('img') ? width * current.height / current.width : Infinity;
         stage.classList.toggle('show-edges', width > 0 && stage.clientHeight - photoHeight >= 2 * width * .13);
     }
 
@@ -159,6 +212,8 @@ class GalleryViewer extends HTMLElement {
             return;
         }
 
+        this.get('.frame').style.setProperty('--photo-ratio', String(current.height / current.width));
+        this.syncFilmstrip();
         status.textContent = 'Loading photo…';
         photo.setAttribute('aria-busy', 'true');
 
@@ -166,10 +221,8 @@ class GalleryViewer extends HTMLElement {
         this.pending = image;
         image.alt = current.alt ?? current.caption ?? `Photo ${this.index + 1}`;
         image.draggable = false;
-        if (current.width && current.height) {
-            image.width = current.width;
-            image.height = current.height;
-        }
+        image.width = current.width;
+        image.height = current.height;
         if (current.srcset) {
             image.sizes = '(min-width: 900px) and (min-height: 600px) 70vw, 100vw';
             image.srcset = current.srcset;

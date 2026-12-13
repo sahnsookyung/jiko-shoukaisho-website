@@ -15,6 +15,7 @@ export const sceneHeight = 990;
 const viewBox = height => `-176 ${383 - height / 2} ${sceneWidth} ${height}`;
 export const sceneViewBox = viewBox(sceneHeight);
 const portraitHeight = 2420;
+const thumbnailSize = 160;
 const sizes = [480, 960, 1600];
 const hash = buffer => createHash('sha256').update(buffer).digest('hex').slice(0, 12);
 const read = path => readFile(join(root, path), 'utf8');
@@ -98,19 +99,21 @@ async function photoVariants(photo, files) {
     const width = rotated ? info.height : info.width;
     const height = rotated ? info.width : info.height;
     const src = '/' + path;
+    let thumbnail = src;
     const variants = [];
     files.add(original);
     const key = hash(image);
-    for (const size of sizes.filter(size => size < width)) {
+    for (const size of [thumbnailSize, ...sizes].filter(size => size < width)) {
         const url = `/generated/travel/${key}-${size}.webp`;
         const output = join(root, url);
         if (!existsSync(output)) {
             await sharp(image).rotate().resize(size).webp({ quality: 82 }).toFile(output);
         }
-        variants.push(`${url} ${size}w`);
+        if (size === thumbnailSize) thumbnail = url;
+        else variants.push(`${url} ${size}w`);
         files.add(output);
     }
-    return { ...photo, src, width, height, srcset: variants.join(', ') || `${src} ${width}w` };
+    return { ...photo, src, thumbnail, width, height, srcset: variants.join(', ') || `${src} ${width}w` };
 }
 
 const fields = { thoughts: ['title', 'date', 'content'], events: ['year', 'title', 'description'], images: ['src', 'caption', 'alt'] };

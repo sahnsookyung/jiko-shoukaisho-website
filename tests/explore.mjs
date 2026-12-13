@@ -74,7 +74,7 @@ export async function checkExplore(browser, base) {
     assert.equal(await label.locator('strong').innerText(), 'Iceland');
     assert.equal(await label.evaluate(el => el.style.getPropertyValue('--spot-ink')), 'rgb(0, 255, 255)');
     await page.mouse.click(point.x, point.y);
-    await page.locator('gallery-viewer img').waitFor();
+    await page.locator('gallery-viewer .photo img').waitFor();
     await page.locator('#viewer .close').click();
     await page.waitForURL(base);
     const region = page.locator('#iceland-mountains');

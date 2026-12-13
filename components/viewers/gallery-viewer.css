@@ -59,29 +59,6 @@ h2 {
     -webkit-user-select: none;
 }
 
-/* The top and bottom 13% of the painting's width hold its hand-drawn markings. */
-@media (orientation: portrait) and ((width < 900px) or (height < 600px)) and (forced-colors: none) {
-    .show-edges::before, .show-edges::after {
-        content: '';
-        position: absolute;
-        inset-inline: 0;
-        aspect-ratio: 100 / 13;
-        background: var(--camera) center top / 100% auto no-repeat;
-        mask-image: linear-gradient(to bottom, black 72%, transparent);
-        pointer-events: none;
-    }
-    .show-edges::before { top: 0; }
-    .show-edges::after {
-        bottom: 0;
-        background-position: center bottom;
-        mask-image: linear-gradient(to top, black 72%, transparent);
-    }
-    @media (prefers-color-scheme: dark) {
-        /* Reverse the ink on these strips alone. Photos retain their own colours. */
-        .show-edges::before, .show-edges::after { filter: grayscale(1) invert(1) sepia(.4); opacity: .82; }
-    }
-}
-
 .photo { position: absolute; inset: 0; }
 .photo[aria-busy="true"] { opacity: .3; }
 .photo img { width: 100%; height: 100%; display: block; object-fit: contain; }
@@ -105,6 +82,8 @@ h2 {
 }
 
 .caption:empty { margin: 4px 0; }
+
+.filmstrip { display: none; }
 
 .controls {
     grid-area: controls;
@@ -144,6 +123,87 @@ button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 @media (hover: hover) {
     button:hover {
         background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+}
+
+@media (orientation: portrait) and (width < 900px) and (forced-colors: none) {
+    .gallery {
+        container-type: size;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+    }
+
+    header { flex: 1 0 68px; max-height: 22cqh; }
+    .camera {
+        position: absolute;
+        top: calc(23px + env(safe-area-inset-top));
+        left: calc(23px + env(safe-area-inset-left));
+    }
+    h2 { grid-column: 2; font: clamp(1.25rem, 3.6dvh, 1.875rem)/1.2 Georgia, serif; }
+    /* Keep the next button steady as captions change. Reserve a square for
+       the framed image and 14rem for the header, caption and previews. */
+    .controls { flex: 0 0 clamp(68px, 100cqh - 100cqw - 14rem, 17cqh); padding-block: 0; }
+    .caption {
+        flex: 1 0 auto;
+        align-self: stretch;
+        align-content: safe center;
+        margin-block: 12px;
+        max-height: min(20dvh, 7.5rem);
+    }
+
+    .frame {
+        width: 100%;
+        /* Preserve both 13% bands with a 1% gap on either side of the photo. */
+        aspect-ratio: 1 / calc(var(--photo-ratio, .5625) + .28);
+    }
+
+    .show-edges::before, .show-edges::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        aspect-ratio: 100 / 13;
+        background: var(--camera) center top / 100% auto no-repeat;
+        mask-image: linear-gradient(to bottom, black 72%, transparent);
+        pointer-events: none;
+    }
+    .show-edges::before { top: 0; }
+    .show-edges::after {
+        bottom: 0;
+        background-position: center bottom;
+        mask-image: linear-gradient(to top, black 72%, transparent);
+    }
+    @media (prefers-color-scheme: dark) {
+        /* Reverse the ink on these strips alone. Photos retain their own colours. */
+        .show-edges::before, .show-edges::after { filter: grayscale(1) invert(1) sepia(.4); opacity: .82; }
+    }
+
+    @container (min-height: 41rem) and (max-aspect-ratio: 3/5) {
+        .filmstrip {
+            --preview-height: clamp(44px, 13vw, 72px);
+            position: relative;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+            padding: 6px 18px;
+            /* Reserve the row before its lazy previews are mounted. */
+            flex: 0 0 calc(var(--preview-height) + 12px);
+            color: var(--accent);
+        }
+        .filmstrip button {
+            flex: 0 0 calc((100% - 32px) / 5);
+            height: var(--preview-height);
+            padding: 0;
+            border: none;
+            border-radius: 0;
+            background: var(--line);
+        }
+        .filmstrip img { width: 100%; height: 100%; object-fit: cover; opacity: .72; }
+        .filmstrip [aria-current] { outline: 2px solid currentColor; outline-offset: 1px; }
+        .filmstrip [aria-current] img, .filmstrip button:hover img { opacity: 1; }
+        .filmstrip button:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
     }
 }
 

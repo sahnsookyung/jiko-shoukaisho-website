@@ -161,6 +161,8 @@ test('media pipeline sizes photos, preserves the original and publishes only ref
         const [image] = json('output' + cfg.contentPath).images;
         assert.deepEqual([image.width, image.height, image.alt, image.caption], [1024, 512, photo.alt, photo.caption]);
         assert.equal(image.src, '/' + photo.src);
+        const thumbnail = await sharp('output' + image.thumbnail).metadata();
+        assert.deepEqual([thumbnail.format, thumbnail.width, thumbnail.height], ['webp', 160, 80]);
         assert.deepEqual(readFileSync('output' + image.src), readFileSync('public/' + photo.src));
         assert.ok(!existsSync('output/content/travel/test/unpublished.jpg'));
         assert.ok(!existsSync('output/site-component-images'));

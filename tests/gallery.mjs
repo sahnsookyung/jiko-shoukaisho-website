@@ -15,6 +15,7 @@ async function checkCentered(gallery, selector = '.caption') {
 export async function checkGallery(page, baseURL) {
     const gallery = page.locator('gallery-viewer');
     const photo = gallery.locator('.photo:not([aria-busy]) img');
+    const strip = gallery.locator('.filmstrip');
     const next = gallery.locator('button.next');
     const counter = gallery.locator('.count');
     const iceland = baseURL + '#travel/iceland/';
@@ -26,6 +27,7 @@ export async function checkGallery(page, baseURL) {
     await checkCentered(gallery, '#album');
     await checkCentered(gallery);
     await page.setViewportSize({ width: 1440, height: 900 });
+    assert.ok(!await strip.isVisible());
     await checkCentered(gallery);
     await page.setViewportSize({ width: 390, height: 844 });
     const frame = await gallery.locator('.frame').elementHandle();
@@ -42,8 +44,26 @@ export async function checkGallery(page, baseURL) {
         const img = el.querySelector('img');
         const margin = (el.clientHeight - el.clientWidth * img.naturalHeight / img.naturalWidth) / 2;
         const edge = getComputedStyle(el, '::before');
-        return edge.backgroundImage.includes('camera-viewfinder') && parseFloat(edge.height) <= margin;
-    }), 'The painted camera markings must fit outside the photograph');
+        const gap = margin - parseFloat(edge.height);
+        return edge.backgroundImage.includes('camera-viewfinder') && gap >= 0 && gap < el.clientWidth * .02;
+    }), 'The painted markings should hug the photo without covering it');
+
+    const firstButtonY = (await next.boundingBox()).y;
+    const selected = strip.locator('[aria-current="true"]');
+    await selected.locator('img[src]').waitFor();
+    assert.match(await selected.locator('img').getAttribute('src'), /-160\.webp$/);
+    assert.equal(await strip.locator('button:last-child img[src]').count(), 0, 'Do not load distant previews');
+    await strip.locator('button').nth(3).tap();
+    await page.waitForURL(iceland + '4');
+    await photo.waitFor();
+    assert.match(await selected.getAttribute('aria-label'), /^Photo 4\./);
+    await selected.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForURL(iceland + '5');
+    assert.ok(await selected.evaluate(el => el.matches(':focus')));
+    await strip.locator('button').first().tap();
+    await page.waitForURL(iceland + '1');
+    await photo.waitFor();
 
     await next.focus();
     await page.keyboard.press('Enter');
@@ -51,6 +71,7 @@ export async function checkGallery(page, baseURL) {
     await photo.waitFor();
     assert.ok(await next.evaluate(button => button.matches(':focus')));
     assert.notEqual(await gallery.locator('.caption').innerText(), caption);
+    assert.equal((await next.boundingBox()).y, firstButtonY);
     assert.match(await counter.innerText(), /^2 \/ /);
     await page.keyboard.press('ArrowRight');
     await page.waitForURL(iceland + '3');
@@ -73,6 +94,7 @@ export async function checkGallery(page, baseURL) {
     assert.ok(await frame.evaluate(node => node.isConnected), 'Photo navigation should preserve the frame');
     await page.setViewportSize({ width: 844, height: 390 });
     await photo.waitFor();
+    assert.ok(!await strip.isVisible());
     const bounds = await photo.boundingBox();
     assert.ok(bounds.height >= 300 && bounds.width >= 600, 'Landscape photo area is too small');
     assert.ok((await next.boundingBox()).x >= bounds.x + bounds.width, 'The button covers the photo');
@@ -88,7 +110,15 @@ export async function checkGallery(page, baseURL) {
         'A three-line caption should fit without a nested scroll');
     assert.ok((await photo.boundingBox()).height >= 230);
 
+    await page.setViewportSize({ width: 320, height: 568 });
+    assert.ok(!await strip.isVisible());
     await page.setViewportSize({ width: 390, height: 844 });
+    await selected.locator('img[src]').waitFor();
+    assert.ok(await selected.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= innerWidth;
+    }), 'Rotating back to portrait should reveal the selected preview');
+    assert.equal((await next.boundingBox()).y, firstButtonY);
     const imagePattern = '**/generated/travel/*.webp';
     const block = route => route.abort();
     await page.route(imagePattern, block);
@@ -98,6 +128,7 @@ export async function checkGallery(page, baseURL) {
     await gallery.locator('.retry').tap();
     await photo.waitFor();
     assert.ok(!await next.isVisible(), 'Single-photo albums should hide navigation');
+    assert.ok(!await strip.isVisible());
     await page.setViewportSize({ width: 768, height: 1024 });
     await gallery.locator('.show-edges').waitFor({ state: 'detached' });
     await page.setViewportSize({ width: 1280, height: 720 });
