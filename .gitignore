@@ -3,3 +3,6 @@ node_modules/
 .DS_Store
 interactive-svg-portfolio-implementation.md
 dist/
+# Build-only content
+public/generated/
+.worker-build/

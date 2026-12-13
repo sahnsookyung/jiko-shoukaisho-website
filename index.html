@@ -1,31 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Soo Kyung Ahn | Fullstack Software Engineer</title>
-    <meta name="description"
-        content="Fullstack Software Engineer with 3.5 years' professional experience building reliable, high-throughput services for banking and digital goods platforms. Skilled in Kubernetes and AWS with strong observability, production readiness, and stakeholder management. Hands-on integration of LLM-powered features into backend workflows across local and GPU-hosted inference." />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Bilbo+Swash+Caps&family=Estonia&family=Italianno&family=Marck+Script&family=Poiret+One&family=Qwigley&family=Yeon+Sung&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="components/korean-words-bg/korean-words-bg.css">
-    <link rel="stylesheet" href="style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>%%name%% | %%role%%</title>
+    <meta name="description" content="Explore %%name%%’s software projects, résumé, writing and travel photography through an illustrated landscape.">
+    <link rel="canonical" href="https://sookyungahn.com/">
+    <meta property="og:image" content="https://sookyungahn.com%%cover%%">
+    <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
-    <div id="ancient-bg"></div>
-    <div class="container">
-        <!-- This svg was made using inkscape and not generate-svgs.py, and this keeps the g.id values -->
-        <object class="main-svg"
-            data="/site-component-images/inkscape_svg/main.min.interactiveLayerApplied-optimized.svg"
-            type="image/svg+xml" id="main-svg-object">
-        </object>
-    </div>
-
+    <main>
+        <h1 class="visually-hidden">%%name%% · %%role%%</h1>
+        <div id="ancient-bg" aria-hidden="true" lang="ko"></div>
+        <details id="explore">
+            <summary aria-label="Explore">
+                <svg viewBox="0 0 36 36" width="31" height="31" fill="currentColor" aria-hidden="true">
+                    <path d="M26 6C14-2 3 10 4 20C5 35 28 37 32 21Q33 15 30 11Q37 20 29 29Q17 40 6 29L8 32C-6 22 4 1 17 3Q25 3 28 8Z"/>
+                    <path d="M10 29Q2 23 6 14Q3 24 14 30ZM21 2Q29 3 32 11L29 7L30 10Z"/>
+                    <path fill-rule="evenodd" d="M27 8L21 20L9 27L15 15ZM18 18L12 24L20 20Z"/>
+                </svg>
+                <span>Explore</span>
+            </summary>
+            <nav aria-label="Portfolio">
+                <strong>%%name%%</strong>
+                <p>%%role%%</p>
+                <div class="destinations"><!-- destinations --></div>
+                <div class="profiles"><!-- socials --></div>
+                <div id="effects" hidden>
+                    <button type="button" id="letters">Falling letters</button>
+                    <button type="button" id="lens">Pointer lens</button>
+                </div>
+            </nav>
+        </details>
+        <div class="scene"><!-- scene --></div>
+        <tooltip-display aria-hidden="true"></tooltip-display>
+        <dialog id="viewer">
+            <button autofocus type="button" class="close" aria-label="Close">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M5 5l14 14M5 19 19 5"/>
+                </svg>
+            </button>
+            <div class="panel"></div>
+        </dialog>
+    </main>
     <script type="module" src="/app.ts"></script>
 </body>
-
 </html>

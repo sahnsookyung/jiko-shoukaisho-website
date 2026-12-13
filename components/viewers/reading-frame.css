@@ -1,0 +1,217 @@
+:host {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    font: 400 1.0625rem/1.62 Archivo, system-ui, sans-serif;
+    color: var(--ink, #302820);
+    text-align: left;
+}
+
+* { box-sizing: border-box; }
+h2, h3, p, ol { margin: 0; }
+h2, h3 { text-wrap: balance; }
+p, li { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+.wrap {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    pointer-events: var(--viewer-pointer-events, auto);
+    background: var(--surface, #fbf4e5);
+    --margin: clamp(20px, 6vw, 52px);
+    --left: max(var(--margin), env(safe-area-inset-left));
+    --right: max(var(--margin), env(safe-area-inset-right));
+}
+
+.context {
+    display: flex;
+    align-items: center;
+    gap: .7em;
+    color: var(--accent, #814820);
+    min-height: calc(68px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) calc(64px + env(safe-area-inset-right)) 0 var(--left);
+    border-bottom: 1px solid var(--line, #c3b498);
+    font-size: .92rem;
+    font-weight: 550;
+}
+
+.context svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.paper { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.content, .content-area {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 24px var(--right) calc(24px + env(safe-area-inset-bottom)) var(--left);
+}
+.pages-container, .timeline-strip { max-width: 64ch; margin-inline: auto; }
+.pages-container h2 {
+    font: 400 2rem/1.15 'Marck Script', Georgia, serif;
+    overflow-wrap: anywhere;
+}
+.date { margin: .65em 0 1.25em; color: var(--muted, #684d34); font-size: .85em; }
+.prose p + p { margin-top: 1em; }
+.prose :is(ul, ol) { padding-left: 1.6em; margin-block: 1em; }
+.prose li + li { margin-top: .45em; }
+.prose a { color: inherit; text-underline-offset: .15em; }
+
+.nav {
+    padding: 10px var(--right) calc(10px + env(safe-area-inset-bottom)) var(--left);
+    border-top: 1px solid var(--line, #c3b498);
+}
+navigation-arrows {
+    margin: auto;
+    max-width: 28rem;
+    color: var(--accent, #814820);
+}
+.count {
+    color: var(--ink, #302820);
+    font-size: .9rem;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.timeline .nav { display: none; }
+.timeline-strip { list-style: none; padding: 0 0 0 5px; }
+.timeline-item { position: relative; padding-inline-start: 24px; }
+.timeline-item:not(:last-child) {
+    padding-bottom: 28px;
+    border-left: 1px solid var(--line, #c3b498);
+}
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    top: .5em;
+    left: -5px;
+    width: 9px;
+    height: 9px;
+    transform: rotate(45deg);
+    background: var(--accent, #814820);
+}
+.year { font-size: 1rem; font-weight: 600; color: var(--accent, #814820); }
+.title { font: 400 2rem/1.12 'Bilbo Swash Caps', Georgia, serif; margin: .15em 0 .35em; }
+
+/* On narrow screens, look closely at one page instead of shrinking the
+   whole drawing. Keep the binding and the scroll rod in the left margin. */
+@media (forced-colors: none) and ((width < 56rem) or (height < 36rem)) {
+    .wrap { isolation: isolate; position: relative; }
+    .wrap::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-repeat: no-repeat;
+        opacity: .66;
+        pointer-events: none;
+    }
+    .book::before {
+        background-image: url('/generated/frames/book.webp');
+        background-size: max(314vw, 240dvh) auto;
+        background-position: calc(18.6% - 18.6vw + 6px) center;
+    }
+    .timeline::before {
+        background-image: url('/generated/frames/scroll.webp');
+        background-size: max(142vw, 260dvh) auto;
+        background-position: calc(14.6% - 14.6vw + 7px) center;
+    }
+    @media (prefers-color-scheme: dark) {
+        .wrap::before { filter: grayscale(1) invert(1) sepia(.65); opacity: .25; }
+    }
+}
+
+/* The two original paintings have identical proportions and different paper insets. */
+@media (min-width: 56rem) and (min-height: 36rem) and (forced-colors: none) {
+    .wrap {
+        width: min(95vw, (100vh - 104px) * 2752 / 1536);
+        width: min(95vw, (100dvh - 104px) * 2752 / 1536);
+        max-width: var(--frame-limit);
+        grid-template-rows: auto auto;
+        height: auto;
+        background: transparent;
+        pointer-events: none;
+        container-type: inline-size;
+    }
+    .context { display: none; }
+    .paper {
+        aspect-ratio: 2752 / 1536;
+        position: relative;
+        background: #f6ebd2 center / 100% 100% no-repeat;
+        color-scheme: only light;
+        color: #261f19;
+    }
+    .book .paper { background-image: url('/generated/frames/book.webp'); }
+    .timeline .paper { background-image: url('/generated/frames/scroll.webp'); }
+    .content, .content-area {
+        position: absolute;
+        padding: 0;
+        pointer-events: var(--viewer-pointer-events, auto);
+    }
+    .content { inset: 14% 20% 15%; overflow: clip; }
+    .pages-container {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        font-size: clamp(1rem, 1.52cqw, 1.375rem);
+        line-height: 1.5;
+        column-count: 2;
+        column-fill: auto;
+    }
+    .pages-container h2 { font-size: 1.8em; }
+    .date { color: #614631; }
+    .nav, .timeline .nav {
+        display: block;
+        background: var(--surface, #fbf4e5);
+        border: none;
+        padding: 8px;
+        margin: 12px auto 0;
+        border-radius: 32px;
+        pointer-events: var(--viewer-pointer-events, auto);
+    }
+    .count { min-width: 9rem; }
+    .content-area {
+        inset: 14% 15%;
+        scroll-snap-type: x proximity;
+        scrollbar-color: #785033 transparent;
+    }
+    .timeline-strip {
+        max-width: none;
+        padding: 0;
+        display: flex;
+        min-height: 100%;
+    }
+    .timeline-item {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        flex: 0 0 50%;
+        text-align: center;
+        scroll-snap-align: start;
+        padding: .75rem 2.25cqw;
+        font-size: clamp(1rem, 1.36cqw, 1.375rem);
+        line-height: 1.45;
+    }
+    .timeline-item:not(:last-child) {
+        padding-bottom: .75rem;
+        border: none;
+        border-inline-end: 1px solid #98602259;
+    }
+    .timeline-item::before { display: none; }
+    .year { font-size: 1.1em; color: #753909; }
+    .title { font-size: 1.9em; }
+    @container (min-width: 72rem) {
+        .timeline-item { flex-basis: calc(100% / 3); }
+    }
+}

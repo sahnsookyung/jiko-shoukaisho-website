@@ -1,8 +1,5 @@
+import { loadDisplayFont } from '../../utils/display-font';
 
-
-// components/korean-words-bg/korean-words-bg.ts
-
-// Ancient words configuration
 const koreanWords: string[] = [
     "하늘", "땅", "바람", "구름", "별", "달", "해",
     "왕국", "전설", "역사", "기억", "영원", "시간",
@@ -12,202 +9,78 @@ const koreanWords: string[] = [
     "달빛", "불꽃", "그림자", "메아리", "천하", "만세"
 ];
 
-const config = {
-    fontSize: 26,
-    baseSpeed: 120,
-    columnSpacing: 2 // Reduce density by spacing columns
-};
+const fontSize = 26;
+const lineHeight = 1.2 * fontSize;
 
-interface WatermarkController {
-    start: () => void;
-    stop: () => void;
-}
+export function initWatermark() {
+    const background = document.getElementById('ancient-bg')!;
+    let timer: number;
+    let resizeTimer: number;
 
-interface Column {
-    element: HTMLElement;
-    chars: HTMLElement[];
-    activeIndex: number;
-    speed: number;
-    lastUpdate: number;
-}
+    function createColumn() {
+        const column = document.createElement('div');
+        column.className = 'bg-column';
+        background.append(column);
 
-export function initWatermark(autoStart = true): WatermarkController {
-    let resizeTimeout: ReturnType<typeof setTimeout> | null = null;
-    let animationFrameId: number | null = null;
-    let columns: Column[] = [];
-    let lastFrameTime = 0;
-    let handleResize: (() => void) | null = null;
-
-    const stop = () => {
-        const container = document.getElementById('ancient-bg');
-        if (container) container.innerHTML = '';
-
-        if (resizeTimeout) {
-            clearTimeout(resizeTimeout);
-            resizeTimeout = null;
+        let stream = '';
+        while (stream.length * lineHeight < innerHeight + 100) {
+            stream += koreanWords[Math.floor(Math.random() * koreanWords.length)] + ' ';
         }
 
-        if (animationFrameId !== null) {
-            cancelAnimationFrame(animationFrameId);
-            animationFrameId = null;
-        }
-
-        if (handleResize) {
-            window.removeEventListener('resize', handleResize);
-            handleResize = null;
-        }
-
-        columns = [];
-    };
-
-    // Single animation loop for all columns
-    const animate = (currentTime: number) => {
-        if (!lastFrameTime) lastFrameTime = currentTime;
-
-        // Update each column based on its individual speed
-        columns.forEach(col => {
-            const timeSinceLastUpdate = currentTime - col.lastUpdate;
-
-            if (timeSinceLastUpdate >= col.speed) {
-                // Update this column's active character
-                if (col.activeIndex >= 0 && col.activeIndex < col.chars.length) {
-                    // Add glow to current character
-                    col.chars[col.activeIndex].style.opacity = '1';
-
-                    // Fade out previous characters
-                    const prev1 = col.activeIndex - 1;
-                    if (prev1 >= 0) {
-                        col.chars[prev1].style.opacity = '0.6';
-                    }
-
-                    const prev2 = col.activeIndex - 2;
-                    if (prev2 >= 0) {
-                        col.chars[prev2].style.opacity = '0';
-                    }
-                }
-
-                // Clean up trailing glow when past the end
-                if (col.activeIndex >= col.chars.length) {
-                    const lastIndex = col.activeIndex - 1;
-                    if (lastIndex >= 0 && lastIndex < col.chars.length) {
-                        col.chars[lastIndex].style.opacity = '0';
-                    }
-                }
-
-                col.activeIndex++;
-
-                // Reset column when animation completes
-                if (col.activeIndex > col.chars.length + 5) {
-                    // Reset all chars to invisible
-                    col.chars.forEach(char => char.style.opacity = '0');
-                    col.activeIndex = 0;
-                }
-
-                col.lastUpdate = currentTime;
-            }
+        // Recycle the lit character and its short fading trail, instead of
+        // keeping hundreds of transparent glyphs in the page.
+        const glyphs = Array.from({ length: 5 }, () => {
+            const glyph = document.createElement('span');
+            glyph.className = 'bg-char';
+            column.append(glyph);
+            return glyph;
         });
+        const interval = 120 * (.8 + Math.random() * .7);
+        let index = Math.floor(Math.random() * stream.length);
+        let head = 0;
+        let nextStep = 0;
 
-        lastFrameTime = currentTime;
-        animationFrameId = requestAnimationFrame(animate);
-    };
-    const start = () => {
-        const container = document.getElementById('ancient-bg');
-        if (!container) return;
-
-        // Clear and rebuild
-        stop();
-
-        container.innerHTML = '';
-        const width = window.innerWidth;
-        const height = window.innerHeight;
-
-        // Reduce column count for better performance
-        const colCount = Math.floor(width / (config.fontSize * config.columnSpacing));
-
-        for (let i = 0; i < colCount; i++) {
-            createColumn(container, height);
-        }
-
-        // Start single animation loop
-        lastFrameTime = 0;
-        animationFrameId = requestAnimationFrame(animate);
-
-        // Debounced resize handler
-        handleResize = () => { // Assign the function to the declared variable
-            if (resizeTimeout) clearTimeout(resizeTimeout);
-
-            resizeTimeout = setTimeout(() => {
-                container.innerHTML = '';
-                columns = [];
-
-                const newColCount = Math.floor(window.innerWidth / (config.fontSize * config.columnSpacing));
-                for (let i = 0; i < newColCount; i++) {
-                    createColumn(container, window.innerHeight);
-                }
-            }, 100); // Wait 100ms after resize stops
+        return (now: number) => {
+            if (now < nextStep) return;
+            const active = glyphs[head];
+            active.textContent = stream[index] ?? '';
+            active.style.transform = `translateY(${index * lineHeight}px)`;
+            active.style.opacity = '1';
+            glyphs[(head + 4) % 5].style.opacity = '.6';
+            glyphs[(head + 3) % 5].style.opacity = '0';
+            nextStep = now + interval;
+            head = (head + 1) % glyphs.length;
+            index = (index + 1) % (stream.length + 5);
         };
+    }
 
-        window.addEventListener('resize', handleResize);
+    function reset() {
+        window.clearInterval(timer);
+        background.replaceChildren();
+        background.style.fontSize = `${fontSize}px`;
+        const columns = Array.from({ length: Math.floor(innerWidth / (2 * fontSize)) }, createColumn);
+        timer = window.setInterval(() => {
+            const now = performance.now();
+            columns.forEach(update => update(now));
+        }, 50);
+    }
+
+    function resize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(reset, 100);
+    }
+
+    return {
+        start() {
+            loadDisplayFont('Yeon Sung', koreanWords.join(''));
+            reset();
+            window.addEventListener('resize', resize);
+        },
+        stop() {
+            window.removeEventListener('resize', resize);
+            clearTimeout(resizeTimer);
+            clearInterval(timer);
+            background.replaceChildren();
+        },
     };
-
-    function createColumn(container: HTMLElement, screenHeight: number) {
-        const col = document.createElement('div');
-        col.classList.add('bg-column');
-        col.style.fontSize = config.fontSize + "px";
-        col.style.width = config.fontSize + "px";
-
-        // Randomize speed for variety
-        const speedMod = Math.random() * 0.7 + 0.8;
-        const columnChars: HTMLElement[] = [];
-        let currentHeight = 0;
-        let safety = 0;
-
-        // Fill column with characters
-        while (currentHeight < screenHeight + 100 && safety < 100) {
-            const word = koreanWords[Math.floor(Math.random() * koreanWords.length)];
-
-            for (let char of word) {
-                const span = document.createElement('span');
-                span.classList.add('bg-char');
-                span.textContent = char;
-
-                // Use opacity for GPU-accelerated animation
-                span.style.opacity = '0';
-                span.style.transition = 'opacity 0.3s ease';
-
-                col.appendChild(span);
-                columnChars.push(span);
-            }
-
-            const spacer = document.createElement('span');
-            spacer.classList.add('bg-char', 'word-spacer');
-            spacer.innerHTML = '&nbsp;';
-            spacer.style.opacity = '0';
-            col.appendChild(spacer);
-            columnChars.push(spacer);
-
-            currentHeight += (word.length + 1) * config.fontSize * 1.2;
-            safety++;
-        }
-
-        container.appendChild(col);
-
-        // Add to columns array with randomized starting position
-        // Each column starts at a random point in its cycle for natural staggering
-        const randomStartIndex = Math.floor(Math.random() * (columnChars.length + 10));
-
-        columns.push({
-            element: col,
-            chars: columnChars,
-            activeIndex: randomStartIndex, // Random starting position
-            speed: config.baseSpeed * speedMod,
-            lastUpdate: performance.now()
-        });
-    }
-    // Auto-start on init if desired, or let consumption code handle it.
-    if (autoStart) {
-        start();
-    }
-
-    return { start, stop };
 }

@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
-    <title>Soo Kyung Ahn | Resume</title>
+    <title>{{resume-name}} | Resume</title>
     <meta name="description"
-        content="Resume and personal projects of Soo Kyung Ahn, a fullstack software engineer focused on high-throughput systems, observability, cloud platforms, and AI-powered workflows.">
+        content="Resume and personal projects of {{resume-name}}, a full-stack software engineer focused on high-throughput systems, observability, cloud platforms, and AI-powered workflows.">
     <link rel="canonical" href="https://sookyungahn.com/resume/">
     <link rel="preload" href="/fonts/archivo/archivo-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="./resume.css">
@@ -16,14 +16,8 @@
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div id="resume-app" class="resume-app">
-        <main id="main-content" class="resume-loading" tabindex="-1" aria-busy="true">
-            <p role="status">Loading resume...</p>
-            <div class="loading-name" aria-hidden="true"></div>
-            <div class="loading-line" aria-hidden="true"></div>
-            <div class="loading-body" aria-hidden="true"></div>
-        </main>
+        <!-- resume-content -->
     </div>
-    <noscript><p class="no-script">Enable JavaScript to read the resume, or <a href="/content/Soo%20Kyung%20Ahn%20Resume.pdf">download the PDF</a>.</p></noscript>
     <script type="module" src="./resume.ts"></script>
 </body>
 

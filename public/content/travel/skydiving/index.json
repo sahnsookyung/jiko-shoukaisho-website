@@ -2,111 +2,138 @@
     "images": [
         {
             "src": "content/travel/skydiving/pre-skydive-1.jpg",
-            "caption": "In the valleys, it was a pretty grim morning..."
+            "caption": "In the valleys, it was a pretty grim morning...",
+            "alt": "A pedestrian beside a road in dense fog."
         },
         {
             "src": "content/travel/skydiving/pre-skydive-2.jpg",
-            "caption": "but thankfully the weather clears up as we gain elevation."
+            "caption": "but thankfully the weather clears up as we gain elevation.",
+            "alt": "Sunlight breaks through mist above a barn and hillside."
         },
         {
             "src": "content/travel/skydiving/pre-skydive-3.jpg",
-            "caption": "On arrival, the other group was landing from the skies."
+            "caption": "On arrival, the other group was landing from the skies.",
+            "alt": "A pair of skydivers descend toward a green field."
         },
         {
             "src": "content/travel/skydiving/pre-skydive-plane-for-takeoff.jpg",
-            "caption": "Our ride today, the plane headed for 11000 feet."
+            "caption": "Our ride today, the plane headed for 11000 feet.",
+            "alt": "A red and white propeller plane on the tarmac."
         },
         {
             "src": "content/travel/skydiving/pre-skydive-4-heading-to-plane.jpg",
-            "caption": "Walking the runway."
+            "caption": "Walking the runway.",
+            "alt": "A skydiver walks toward the airplane."
         },
         {
             "src": "content/travel/skydiving/pre-skydive-5-boarding.jpg",
-            "caption": "Boarding."
+            "caption": "Boarding.",
+            "alt": "Passengers queue at the open aircraft door."
         },
         {
             "src": "content/travel/skydiving/plane-ride-1.jpg",
-            "caption": "View from the plane. Beautiful mountainside villages lining the contours."
+            "caption": "View from the plane. Beautiful mountainside villages lining the contours.",
+            "alt": "Villages spread over green slopes below the wing."
         },
         {
             "src": "content/travel/skydiving/plane-ride-2.jpg",
-            "caption": "There's a whole town down there under the fog."
+            "caption": "There's a whole town down there under the fog.",
+            "alt": "A cloud-filled valley between mountain ridges."
         },
         {
             "src": "content/travel/skydiving/plane-ride-3.jpg",
-            "caption": "Sea of clouds."
+            "caption": "Sea of clouds.",
+            "alt": "A layer of cloud stretches below the plane."
         },
         {
             "src": "content/travel/skydiving/plane-ride-4.jpg",
-            "caption": "It covers the entire valley."
+            "caption": "It covers the entire valley.",
+            "alt": "Ripples of cloud against distant snowy peaks."
         },
         {
             "src": "content/travel/skydiving/plane-ride-5.jpg",
-            "caption": "Out the window, we see the rise of the highest mountains of Europe."
+            "caption": "Out the window, we see the rise of the highest mountains of Europe.",
+            "alt": "Sharp mountain ridges seen beneath the wing."
         },
         {
             "src": "content/travel/skydiving/jumpoff-1.jpg",
-            "caption": "It is time."
+            "caption": "It is time.",
+            "alt": "A harnessed passenger looks out of the aircraft."
         },
         {
             "src": "content/travel/skydiving/jumpoff-1.2.jpg",
-            "caption": "The scariest part of any ordeal, jumping into the point of no return."
+            "caption": "The scariest part of any ordeal, jumping into the point of no return.",
+            "alt": "A tandem pair lean toward the open door."
         },
         {
             "src": "content/travel/skydiving/jumpoff-2.jpg",
-            "caption": "Letting go."
+            "caption": "Letting go.",
+            "alt": "Two skydivers leave the aircraft together."
         },
         {
             "src": "content/travel/skydiving/jumpoff-3-scary.jpg",
-            "caption": "Slightly regretting life choices."
+            "caption": "Slightly regretting life choices.",
+            "alt": "The plane recedes above the tandem pair."
         },
         {
             "src": "content/travel/skydiving/freefall-0.jpg",
-            "caption": "Is this the end?"
+            "caption": "Is this the end?",
+            "alt": "Faces lit by sunlight against a bright blue sky."
         },
         {
             "src": "content/travel/skydiving/freefall-1.jpg",
-            "caption": "Just holding my breath."
+            "caption": "Just holding my breath.",
+            "alt": "A small white drogue opens behind the skydivers."
         },
         {
             "src": "content/travel/skydiving/freefall-2.jpg",
-            "caption": "Freefall. Not so bad!"
+            "caption": "Freefall. Not so bad!",
+            "alt": "A close-up of the passenger’s goggles and a gloved hand."
         },
         {
             "src": "content/travel/skydiving/freefall-4.jpg",
-            "caption": "But the winds doth smush the face."
+            "caption": "But the winds doth smush the face.",
+            "alt": "Snow-covered mountains behind the tandem pair in freefall."
         },
         {
             "src": "content/travel/skydiving/freefall-5.jpg",
-            "caption": "Point of exhilaration."
+            "caption": "Point of exhilaration.",
+            "alt": "A long mountain shadow stretches over the valley below."
         },
         {
             "src": "content/travel/skydiving/freefall-6.jpg",
-            "caption": "and euphoria."
+            "caption": "and euphoria.",
+            "alt": "A wide view of the Alps on the way down."
         },
         {
             "src": "content/travel/skydiving/gliding-0.jpg",
-            "caption": "Intensely beautiful up here."
+            "caption": "Intensely beautiful up here.",
+            "alt": "The passenger smiles as snowy peaks pass in the background."
         },
         {
             "src": "content/travel/skydiving/skydive-1.jpg",
-            "caption": "We can see even the shadows of the Alps."
+            "caption": "We can see even the shadows of the Alps.",
+            "alt": "A triangular shadow reaches across green fields."
         },
         {
             "src": "content/travel/skydiving/skydive-2.jpg",
-            "caption": "and the villages down below."
+            "caption": "and the villages down below.",
+            "alt": "Fields, roads and houses directly below the tandem pair."
         },
         {
             "src": "content/travel/skydiving/skydive-3.jpg",
-            "caption": "I had lots of fun!"
+            "caption": "I had lots of fun!",
+            "alt": "The passenger gestures to the camera above the valley."
         },
         {
             "src": "content/travel/skydiving/landing.jpg",
-            "caption": "Sadly all good things come to an end. At least this one does."
+            "caption": "Sadly all good things come to an end. At least this one does.",
+            "alt": "The landing strip approaches below the skydivers."
         },
         {
             "src": "content/travel/skydiving/the-end-of-a-good-ride.jpg",
-            "caption": "The end of a good ride, would do again. Cheers!"
+            "caption": "The end of a good ride, would do again. Cheers!",
+            "alt": "The smiling passenger and instructor on the grass after landing."
         }
     ]
 }

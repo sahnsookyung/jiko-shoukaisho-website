@@ -44,7 +44,7 @@ export const buildFilterMarkup = ({ gradientUrl, neutralIntercept, diameter, str
 
     return `
             <defs>
-                <filter id="${IDS.filter}" x="-50%" y="-50%" width="200%" height="200%" 
+                <filter id="${IDS.filter}" x="0" y="0" width="100%" height="100%"
                         primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
                     
                     <!-- 1. BASE MAP SETUP -->
@@ -69,15 +69,6 @@ export const buildFilterMarkup = ({ gradientUrl, neutralIntercept, diameter, str
                         <feFuncB type="linear" slope="1" intercept="${neutralIntercept}"/> 
                         <feFuncA type="linear" slope="0" intercept="1"/> 
                     </feComponentTransfer>
-
-                    <!-- Neutral map for "disabled" state -->
-                    <feComponentTransfer in="neutralBackground" result="neutralMap">
-                        <feFuncR type="linear" slope="1" intercept="${neutralIntercept}"/>
-                        <feFuncG type="linear" slope="1" intercept="${neutralIntercept}"/>
-                        <feFuncB type="linear" slope="1" intercept="${neutralIntercept}"/> 
-                        <feFuncA type="linear" slope="0" intercept="1"/> 
-                    </feComponentTransfer>
-
                     <!-- 3. DISPLACEMENT (The Lensing Effect) -->
                     <feDisplacementMap id="${IDS.displacement}" in="SourceGraphic" in2="calibratedMap" 
                                     scale="${strength}" 

@@ -17,6 +17,7 @@ class LoadingSpinner extends HTMLElement {
             position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; 
             overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
           }
+          @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
           @keyframes spin { to { transform: rotate(360deg); } }
         </style>
         <div class="spinner" role="status" aria-label="Loading">

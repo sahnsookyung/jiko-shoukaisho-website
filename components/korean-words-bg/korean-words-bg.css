@@ -1,53 +1,23 @@
-/* --- Ancient Korean Watermark Styles --- */
-
 #ancient-bg {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0;
     z-index: -1;
-    /* Ensures it stays behind your SVG */
+    overflow: hidden;
     display: flex;
     flex-direction: row-reverse;
-    /* Traditional layout */
     justify-content: space-between;
     pointer-events: none;
-    /* Allows clicks to pass through to your SVG */
     user-select: none;
-    overflow: hidden;
+    font-family: 'Yeon Sung', 'Apple SD Gothic Neo', sans-serif;
 }
-
-.bg-column {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    overflow: hidden;
-    font-family: 'Yeon Sung', cursive;
-    /* Korean brush font */
-}
-
+.bg-column { position: relative; width: 1em; overflow: hidden; }
 .bg-char {
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-    white-space: nowrap;
+    position: absolute;
+    top: 0;
+    left: 0;
     line-height: 1.2;
-    
-    /* GPU-accelerated properties */
-    will-change: opacity;
-    
-    /* Base state: dim red watermark */
-    color: #ffd700; /* Gold color */
-    text-shadow:
-        0 0 5px #ff4500,
-        0 0 15px #ff8c00,
-        0 0 25px #ffd700;
-    
-    /* Opacity controlled by JavaScript for smooth animation */
-    /* transform: translateZ(0); Force GPU acceleration */
-}
-
-.word-spacer {
-    height: 1em;
-    /* Gap between words */
+    opacity: 0;
+    transition: opacity .26s ease;
+    color: #ffd700;
+    text-shadow: 0 0 5px #ff4500, 0 0 15px #ff8c00, 0 0 25px #ffd700;
 }

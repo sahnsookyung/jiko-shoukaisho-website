@@ -1,189 +1,251 @@
-@import "tailwindcss";
+@import './components/korean-words-bg/korean-words-bg.css';
 
-/* =========================================
-   1. Full Screen Layout
-   ========================================= */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+@font-face {
+    font-family: Archivo;
+    src: url('/fonts/archivo/archivo-latin-variable.woff2') format('woff2');
+    font-weight: 400 700;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Water Brush';
+    src: url('/fonts/water-brush/explore.woff2') format('woff2');
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Poiret One';
+    src: url('/fonts/poiret-one/latin.woff2') format('woff2');
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Marck Script';
+    src: url('/fonts/marck-script/latin.woff2') format('woff2');
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Bilbo Swash Caps';
+    src: url('/fonts/bilbo-swash-caps/latin.woff2') format('woff2');
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Source Sans 3';
+    src: url('/fonts/source-sans-3/latin-variable.woff2') format('woff2');
+    font-weight: 200 900;
+    font-display: swap;
 }
 
-body {
+* { box-sizing: border-box; }
+:root {
+    color-scheme: only dark;
     background: #0a0a0a;
-    width: 100vw;
+    color: #fff6dc;
+    font: 1rem/1.5 Archivo, system-ui, sans-serif;
+    --gold: #f7d58f;
+    --safe-bottom: max(16px, env(safe-area-inset-bottom));
+    --safe-left: max(18px, env(safe-area-inset-left));
+}
+body { margin: 0; overflow: hidden; }
+button, summary, a { font: inherit; cursor: pointer; color: inherit; }
+button { background: none; border: 0; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+main {
     height: 100vh;
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: 'Libre Caslon Text', serif;
-}
-
-.container {
+    height: 100dvh;
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+    isolation: isolate;
+    overflow: clip;
     width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
 }
-
-svg,
-.main-svg {
-    /* change this to width: 100vw; for full screen */
-    width: 100%;
-    /* change this to height: 100vh; for full screen */
-    height: 100%;
-    max-width: 100vw;
-    max-height: 100vh;
-    object-fit: contain;
-    overflow: visible;
+.scene {
+    position: relative;
+    /* The painted core occupies about 80% of the canvas. Let the outer ink bleed. */
+    width: min(120vw, 205vh);
+    width: min(120vw, 205dvh);
+    aspect-ratio: 16 / 9;
+    opacity: .9;
 }
-
-#main-svg-object {
-    opacity: 0.9;
-}
-
-/* =========================================
-   2. Interactive Elements Base
-   ========================================= */
-
-/* Safari Fixes */
-.is-safari body {
-    overflow: hidden;
-    /* Force clipping */
-}
-
-.is-safari .main-svg {
-    /* Ensure SVG stays within bounds on Safari */
-    max-width: 100vw;
-    max-height: 100vh;
-    width: 100vw;
-    height: 100vh;
-}
-
+#landscape, #main-svg-object { position: absolute; inset: 0; width: 100%; height: 100%; }
+#landscape { pointer-events: none; user-select: none; }
+#iceland-mountains > path:first-child { fill: url(#mountain-wash) !important; }
 #interactive-overlays path {
-    opacity: 0.4;
-    fill-opacity: 0.5 !important;
+    fill-opacity: .19 !important;
     stroke-width: 0;
-    transition: all 0.3s ease-out;
     cursor: pointer;
-    transform-box: fill-box;
-    transform-origin: center;
+    transition: fill-opacity .24s, filter .24s;
 }
-
-/* =========================================
-   3. Hover Effects
-   ========================================= */
-/* Single elements (direct children of interactive-overlays) */
-#interactive-overlays>path:hover {
-    opacity: 0.7;
-    transform: scale(1.015);
-    stroke-width: 3px;
+#interactive-overlays > :is(:focus-visible, .highlight),
+#interactive-overlays > :is(:focus-visible, .highlight) path {
+    outline: none;
+    stroke: #ffebaa;
+    stroke-width: 3;
+    fill-opacity: .38 !important;
+    filter: drop-shadow(0 0 8px #ffcd58);
 }
-
-/* Grouped elements (hover any path in a group, all pop together) */
-#interactive-overlays g:hover path {
-    opacity: 0.7;
-    transform: scale(1.015);
-    stroke-width: 3px;
-}
-
-/* =========================================
-   4. Element Colors & Glows
-   ========================================= */
-
-/* Scroll */
-#scroll {
-    fill: #ff9955 !important;
-}
-
-#scroll:hover {
-    stroke: #ffe0cc;
-    filter: drop-shadow(0 0 15px rgba(255, 153, 85, 1)) drop-shadow(0 0 30px rgba(255, 153, 85, 0.8));
-}
-
-/* Philosopher */
-#philosopher {
-    fill: #e5ff80 !important;
-}
-
-#philosopher:hover {
-    stroke: #f5ffc2;
-    filter: drop-shadow(0 0 15px rgba(229, 255, 128, 1)) drop-shadow(0 0 30px rgba(229, 255, 128, 0.8));
-}
-
-/* Japan */
-#japan {
-    fill: #ff8080 !important;
-}
-
-#japan:hover {
-    stroke: #ffe6e6;
-    filter: drop-shadow(0 0 15px rgba(255, 128, 128, 1)) drop-shadow(0 0 30px rgba(255, 128, 128, 0.8));
-}
-
-/* Person */
-#person {
-    fill: #666666 !important;
-}
-
-#person:hover {
-    stroke: #cccccc;
-    filter: drop-shadow(0 0 15px rgba(200, 200, 200, 0.6)) drop-shadow(0 0 30px rgba(200, 200, 200, 0.4));
-}
-
-/* Iceland Mountains Group */
-#iceland-mountains path {
-    fill: #00ffff !important;
-}
-
-#iceland-mountains:hover path {
-    stroke: #ccffff;
-    filter: drop-shadow(0 0 15px rgba(0, 255, 255, 1)) drop-shadow(0 0 30px rgba(0, 255, 255, 0.8));
-}
-
-/* Europe Group */
-#europe path {
-    fill: #0000ff !important;
-}
-
-#europe:hover path {
-    stroke: #8080ff;
-    filter: drop-shadow(0 0 15px rgba(80, 80, 255, 1)) drop-shadow(0 0 30px rgba(80, 80, 255, 0.8));
-}
-
-/* Plane-Skydiver Group (now works like iceland-mountains!) */
-#plane-skydiver path {
-    fill: #008080 !important;
-}
-
-#plane-skydiver:hover path {
-    stroke: #66ffff;
-    filter: drop-shadow(0 0 15px rgba(0, 255, 255, 0.8)) drop-shadow(0 0 30px rgba(0, 255, 255, 0.6));
-}
-
-/* =========================================
-   5. Responsive Adjustments
-   ========================================= */
-@media (max-width: 768px) {
-    body {
-        overflow: auto;
-    }
-
-    #interactive-overlays path {
-        stroke-width: 2px;
-    }
-
-    #interactive-overlays>path:hover,
-    #interactive-overlays g:hover path {
-        stroke-width: 4px;
+@media (hover: hover) {
+    #interactive-overlays > path:hover, #interactive-overlays > g:hover path {
+        fill-opacity: .36 !important;
+        stroke-width: 2;
+        stroke: #ffeec0;
+        filter: drop-shadow(0 0 7px #ffd578);
     }
 }
 
-@media (min-width: 2560px) {
-    svg {
-        max-width: 2560px;
-        max-height: 1440px;
+#interactive-overlays > #laptop:is(:hover, :focus-visible, .highlight) {
+    fill: #ffc273 !important;
+    fill-opacity: .15 !important;
+    stroke: #ffe0a1;
+    stroke-width: 2.5;
+    filter: drop-shadow(0 0 6px #f1bb61);
+}
+
+/* One reflection across the painted laptop, followed by a single idle reminder. */
+#light { opacity: 0; }
+.rim { stroke: #ffdf97; stroke-width: 2; fill: #ffc76e; fill-opacity: .075; filter: drop-shadow(0 0 6px #ffbb57); }
+.glint { opacity: 0; }
+@keyframes reflected-light {
+    0%, 36%, 100% { opacity: 0; }
+    10%, 22% { opacity: .84; }
+}
+@keyframes crossing {
+    0%, 4% { transform: translateX(0); opacity: 0; }
+    14%, 21% { opacity: .49; }
+    33%, 100% { transform: translateX(470px); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .hint #light { animation: reflected-light 6.5s linear 1.1s 2; }
+    .hint .glint { animation: crossing 6.5s linear 1.1s 2; }
+}
+
+#explore {
+    position: fixed;
+    bottom: var(--safe-bottom);
+    left: var(--safe-left);
+    z-index: 5;
+    color: var(--gold);
+}
+summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    gap: 9px;
+    padding: 0 18px 0 10px;
+    font: 2.1rem/1 'Water Brush', cursive;
+    background: url('./components/ui/explore-stroke.svg') center / 100% 100% no-repeat;
+    text-shadow: 0 1px 4px #000;
+}
+summary span { transform: rotate(-4deg); }
+summary::-webkit-details-marker { display: none; }
+summary:hover, details[open] summary { color: #fff3cb; text-shadow: 0 0 12px #f6ac5299; }
+@media (orientation: landscape) and (max-height: 42rem) {
+    #explore {
+        --safe-left: max(10px, env(safe-area-inset-left));
+        --safe-bottom: max(8px, env(safe-area-inset-bottom));
     }
+    summary { min-height: 44px; gap: 6px; font-size: 1.65rem; }
+    summary svg { width: 25px; height: 25px; }
+}
+@media (orientation: landscape) and (max-width: 40rem) {
+    summary { width: 44px; padding: 0; background: radial-gradient(closest-side, #0b0a08 65%, transparent); }
+    summary span { display: none; }
+}
+nav {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    width: min(340px, 100vw - var(--safe-left) - 18px);
+    max-height: calc(100vh - 90px);
+    max-height: calc(100dvh - var(--safe-bottom) - env(safe-area-inset-top) - 74px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 22px;
+    color: #f9f0d9;
+    border-radius: 14px;
+    border: 1px solid #cba36866;
+    background: #15140ff7;
+    box-shadow: 0 12px 60px #0009;
+}
+nav strong { font: 1.65rem Georgia, serif; }
+nav p { margin: 2px 0 14px; color: #d2c3a9; font-size: .93rem; }
+nav a, nav button { display: flex; align-items: center; min-height: 44px; text-decoration: none; padding: 0; }
+nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.destinations, .profiles { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.destinations a:nth-child(-n+2), .profiles { color: var(--gold); }
+.destinations a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.profiles, #effects { border-top: 1px solid #cba36850; font-size: .91rem; padding-top: 6px; margin-top: 6px; }
+#effects button:not([hidden]) { width: 100%; justify-content: space-between; }
+#effects button[hidden] { display: none; }
+#effects button::after { content: "Off"; color: #c6bca8; }
+#effects button[aria-pressed=true]::after { content: "On"; color: var(--gold); }
+@media (orientation: portrait) {
+    /* Center the taller wash between the mountains and the gate. */
+    .scene { width: 150vw; left: -3.5vw; aspect-ratio: 8 / 11; }
+    #explore { left: 50%; transform: translateX(-50%); bottom: max(6dvh, var(--safe-bottom)); }
+    nav { left: 50%; transform: translateX(-50%); max-height: calc(94dvh - env(safe-area-inset-top) - 90px); }
+}
+
+/* Artwork stays in its original palette. Reading surfaces follow the device. */
+#viewer {
+    color-scheme: only light;
+    --surface: #faf6eb;
+    --ink: #261f19;
+    --muted: #675546;
+    --accent: #804516;
+    --line: #d3c6ae;
+    --viewer-pointer-events: auto;
+    /* Leave the close button and its focus outline outside the illustration. */
+    --frame-limit: calc(100vw - 124px);
+    position: fixed; inset: 0; margin: 0;
+    width: 100%; max-width: none;
+    height: 100vh; height: 100dvh; max-height: none;
+    padding: 0; border: 0;
+    color: var(--ink);
+    background: transparent;
+    overflow: hidden;
+}
+#viewer::backdrop { background: #040404ed; }
+@media (prefers-color-scheme: dark) {
+    #viewer {
+        color-scheme: only dark;
+        --surface: #171713;
+        --ink: #f6f1e3;
+        --muted: #c7beae;
+        --accent: #f1ce8e;
+        --line: #524a39;
+    }
+}
+.close {
+    position: absolute;
+    top: calc(12px + env(safe-area-inset-top));
+    right: calc(12px + env(safe-area-inset-right));
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    color: var(--gold);
+    border: 1px solid;
+    background: #14130ff0;
+}
+.close:hover { background: #42321c; }
+.panel { width: 100%; height: 100%; display: grid; place-items: center; grid-template: 100% / 100%; }
+.panel > :not(.error) { pointer-events: none; }
+.error { max-width: 90%; padding: 24px; color: var(--ink); background: var(--surface); border-radius: 8px; }
+.error button, .error a { min-height: 44px; color: var(--accent); text-decoration: underline; margin-right: 16px; }
+@media (prefers-reduced-motion: reduce) {
+    #light { opacity: .48; }
+    #interactive-overlays path { transition: none; }
+}
+
+.lens {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-repeat: no-repeat;
+    mask-image: radial-gradient(closest-side, black 80%, transparent);
 }

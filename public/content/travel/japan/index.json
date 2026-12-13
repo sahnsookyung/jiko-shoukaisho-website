@@ -2,7 +2,8 @@
     "images": [
         {
             "src": "content/travel/japan/torii.jpg",
-            "caption": "Coming soon!"
+            "caption": "Autumn light at the torii gate.",
+            "alt": "Sunlight on a vermilion torii gate beside a wooded path."
         }
     ]
 }

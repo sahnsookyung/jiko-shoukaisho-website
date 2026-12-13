@@ -1,98 +1,57 @@
+export type ContentType = 'resume' | 'thoughts' | 'gallery' | 'timeline' | 'about';
+
 export interface ContentConfig {
     id: string;
+    type: ContentType;
     label: string;
     description: string;
-    type: 'resume' | 'thoughts' | 'gallery' | 'timeline' | 'about';
-    containerSVG: string;
-    cutoutSVG?: string;
     contentPath: string;
-    component: string;
+    route: string;
 }
 
-export const contentMap: Record<string, ContentConfig> = {
-    laptop: {
-        id: 'laptop',
-        label: 'Resume & Experience',
-        description: 'View my professional background',
-        type: 'resume',
-        containerSVG: 'laptop-frame',
-        cutoutSVG: 'laptop-screen-cutout',
-        contentPath: '/content/resume.json',
-        component: 'laptop-viewer'
-    },
+function album(id: string, name: string, label: string): ContentConfig {
+    return {
+        id, type: 'gallery', label, description: 'View photographs',
+        contentPath: `/generated/travel/${name}.json`,
+        route: `travel/${name}`,
+    };
+}
 
-    philosopher: {
-        id: 'philosopher',
-        label: 'Thoughts & Reflections',
-        description: 'Read my thoughts page-by-page',
-        type: 'thoughts',
-        containerSVG: 'book',
-        contentPath: '/content/thoughts/index.json',
-        component: 'thought-viewer'
+// IDs match the original Inkscape groups. Public routes stay stable when labels change.
+export const destinations: ContentConfig[] = [
+    {
+        id: 'laptop', type: 'resume', label: 'Résumé', description: 'Experience and selected projects',
+        contentPath: '/content/resume.json', route: 'resume',
     },
-
-    'iceland-mountains': {
-        id: 'iceland-mountains',
-        label: 'Iceland Adventure',
-        description: 'Photos from Iceland',
-        type: 'gallery',
-        containerSVG: 'camera-viewfinder',
-        contentPath: '/content/travel/iceland/index.json',
-        component: 'gallery-viewer'
+    {
+        id: 'person', type: 'about', label: 'About me', description: 'Life and work',
+        contentPath: '/content/about.json', route: 'about',
     },
-
-    europe: {
-        id: 'europe',
-        label: 'Europe',
-        description: 'Photos from Europe',
-        type: 'gallery',
-        containerSVG: 'camera-viewfinder',
-        contentPath: '/content/travel/europe/index.json',
-        component: 'gallery-viewer'
+    {
+        id: 'philosopher', type: 'thoughts', label: 'Writing', description: 'Thoughts and reflections',
+        contentPath: '/content/thoughts/index.json', route: 'writing',
     },
-
-    japan: {
-        id: 'japan',
-        label: 'Japan',
-        description: 'Photos from Japan',
-        type: 'gallery',
-        containerSVG: 'camera-viewfinder',
-        contentPath: '/content/travel/japan/index.json',
-        component: 'gallery-viewer'
+    {
+        id: 'scroll', type: 'timeline', label: 'Timeline', description: 'My story so far',
+        contentPath: '/content/timeline.json', route: 'timeline',
     },
+    album('iceland-mountains', 'iceland', 'Iceland'),
+    album('europe', 'europe', 'Europe'),
+    album('japan', 'japan', 'Japan'),
+    album('plane-skydiver', 'skydiving', 'Skydiving'),
+];
 
-    'plane-skydiver': {
-        id: 'plane-skydiver',
-        label: 'Skydiving',
-        description: 'Photos from the sky',
-        type: 'gallery',
-        containerSVG: 'camera-viewfinder',
-        contentPath: '/content/travel/skydiving/index.json',
-        component: 'gallery-viewer'
-    },
+export function getContentConfig(id: string): ContentConfig | undefined {
+    return destinations.find(entry => entry.id === id);
+}
 
-    scroll: {
-        id: 'scroll',
-        label: 'Timeline',
-        description: 'A scroll-based story carousel',
-        type: 'timeline',
-        containerSVG: 'scroll',
-        contentPath: '/content/timeline.json',
-        component: 'timeline-viewer'
-    },
-
-    person: {
-        id: 'person',
-        label: 'About Me',
-        description: 'A short intro',
-        type: 'about',
-        containerSVG: 'laptop-frame',
-        cutoutSVG: 'laptop-screen-cutout',
-        contentPath: '/content/about.json',
-        component: 'laptop-viewer'
+export function parseRoute(hash: string) {
+    const route = hash.replace(/^#/, '');
+    for (const cfg of destinations) {
+        if (route === cfg.route) return { cfg, index: 0 };
+        if (cfg.type !== 'gallery' || !route.startsWith(cfg.route + '/')) continue;
+        const photo = route.slice(cfg.route.length + 1);
+        if (/^[1-9]\d{0,5}$/.test(photo)) return { cfg, index: Number(photo) - 1 };
     }
-};
-
-export function getContentConfig(id: string): ContentConfig | null {
-    return contentMap[id] || null;
+    return undefined;
 }

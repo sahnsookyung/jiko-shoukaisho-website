@@ -2,127 +2,158 @@
     "images": [
         {
             "src": "content/travel/europe/neuschwanstein-castle.jpg",
-            "caption": "The fairy-tale Neuschwanstein Castle in Bavaria, Germany."
+            "caption": "The fairy-tale Neuschwanstein Castle in Bavaria, Germany.",
+            "alt": "Neuschwanstein Castle framed by trees above a golden valley."
         },
         {
             "src": "content/travel/europe/edinburgh/edinburgh-4.jpg",
-            "caption": "Drone shot over Arthur's seat, Edinburgh, during a morning walk with friends."
+            "caption": "Drone shot over Arthur's seat, Edinburgh, during a morning walk with friends.",
+            "alt": "A narrow ridge along Arthur’s Seat leads toward Edinburgh."
         },
         {
             "src": "content/travel/europe/edinburgh/edinburgh-1.jpg",
-            "caption": "On the cliff at Arthur's seat."
+            "caption": "On the cliff at Arthur's seat.",
+            "alt": "A lone hiker on a cliff above the city."
         },
         {
             "src": "content/travel/europe/edinburgh/edinburgh-2.jpg",
-            "caption": "Architecture in the heart of Scotland's capital."
+            "caption": "Architecture in the heart of Scotland's capital.",
+            "alt": "The columns of the Dugald Stewart Monument overlooking Edinburgh."
         },
         {
             "src": "content/travel/europe/edinburgh/edinburgh-3.jpg",
-            "caption": "Moonrise over Edinburgh."
+            "caption": "Moonrise over Edinburgh.",
+            "alt": "A pale moon beside an ornate stone tower."
         },
         {
             "src": "content/travel/europe/france/chamonix/chamonix-1.jpg",
-            "caption": "Breathtaking mountain at a ski house in Chamonix."
+            "caption": "Breathtaking mountain at a ski house in Chamonix.",
+            "alt": "Mountain peaks above the clouds through a chalet window."
         },
         {
             "src": "content/travel/europe/france/chamonix/chamonix-mont-blanc.jpg",
-            "caption": "The majestic Mont Blanc towers over Chamonix."
+            "caption": "The majestic Mont Blanc towers over Chamonix.",
+            "alt": "Jagged, snow-covered peaks disappearing into clouds."
         },
         {
             "src": "content/travel/europe/france/chamonix/chamonix-2.jpg",
-            "caption": "A forest around Chamonix during a winter walk."
+            "caption": "A forest around Chamonix during a winter walk.",
+            "alt": "A path through snow-dusted woods."
         },
         {
             "src": "content/travel/europe/france/loire-valley/chateau-de-chenonceau-1.jpg",
-            "caption": "Château de Chenonceau spanning the River Cher."
+            "caption": "Château de Chenonceau spanning the River Cher.",
+            "alt": "Château de Chenonceau reflected beside its approach at dusk."
         },
         {
             "src": "content/travel/europe/france/loire-valley/chateau-de-chenonceau-3.jpg",
-            "caption": "Reflection of elegance at Chenonceau."
+            "caption": "Reflection of elegance at Chenonceau.",
+            "alt": "A banquet table covered with white flowers and candles."
         },
         {
             "src": "content/travel/europe/france/loire-valley/chateau-de-chenonceau-4.jpg",
-            "caption": "Christmas decor in the halls of Chenonceau."
+            "caption": "Christmas decor in the halls of Chenonceau.",
+            "alt": "A candle glows among red Christmas decorations."
         },
         {
             "src": "content/travel/europe/france/loire-valley/chateau-de-chenonceau-5.jpg",
-            "caption": "Christmas decor in the halls of Chenonceau."
+            "caption": "Christmas decor in the halls of Chenonceau.",
+            "alt": "Red berries and glass vessels on a château table."
         },
         {
             "src": "content/travel/europe/france/loire-valley/chateau-de-chenonceau-6.jpg",
-            "caption": "Christmas decor in the halls of Chenonceau."
+            "caption": "Christmas decor in the halls of Chenonceau.",
+            "alt": "A gold cup filled with fruit and greenery."
         },
         {
             "src": "content/travel/europe/france/loire-valley/chateau-de-chenonceau-2.jpg",
-            "caption": "Sunset in the château."
+            "caption": "Sunset in the château.",
+            "alt": "Low sun shines through the château window."
         },
         {
             "src": "content/travel/europe/france/loire-valley/loire-3.jpg",
-            "caption": "Autumn colors in the Loire Valley, over a farm."
+            "caption": "Autumn colors in the Loire Valley, over a farm.",
+            "alt": "Farm buildings between fields and autumn woods."
         },
         {
             "src": "content/travel/europe/france/loire-valley/loire-biking-2.jpg",
-            "caption": "Cycling along the Loire."
+            "caption": "Cycling along the Loire.",
+            "alt": "A cyclist on a straight road between green fields."
         },
         {
             "src": "content/travel/europe/france/paris/paris-from-eiffel-tower-top-1.jpg",
-            "caption": "The sprawl of Paris from the summit of the Eiffel Tower."
+            "caption": "The sprawl of Paris from the summit of the Eiffel Tower.",
+            "alt": "Rows of Paris rooftops stretching to the horizon."
         },
         {
             "src": "content/travel/europe/france/paris/paris-from-eiffel-tower-top-2.jpg",
-            "caption": "Iconic city views and Palais de Chaillot from above the Seine."
+            "caption": "Iconic city views and Palais de Chaillot from above the Seine.",
+            "alt": "The Trocadéro gardens above the Seine."
         },
         {
             "src": "content/travel/europe/france/paris/eiffel-tower-at-night.jpg",
-            "caption": "The Eiffel Tower sparkling under the night sky."
+            "caption": "The Eiffel Tower sparkling under the night sky.",
+            "alt": "The Eiffel Tower lit gold against a dark sky."
         },
         {
             "src": "content/travel/europe/switzerland/interlaken-misty-forest.jpg",
-            "caption": "Mist rolling through the Swiss forests near Interlaken."
+            "caption": "Mist rolling through the Swiss forests near Interlaken.",
+            "alt": "A figure walks along a misty forest path."
         },
         {
             "src": "content/travel/europe/switzerland/interlaken-misty-forest-2.jpg",
-            "caption": "Ethereal atmosphere in the Interlaken woodlands."
+            "caption": "Ethereal atmosphere in the Interlaken woodlands.",
+            "alt": "Trees rise above a blanket of mist in a valley."
         },
         {
             "src": "content/travel/europe/switzerland/interlaken-misty-forest-3.jpg",
-            "caption": "Clouds rolling over the watchtower."
+            "caption": "Clouds rolling over the watchtower.",
+            "alt": "A tower on a wooded hill surrounded by clouds."
         },
         {
             "src": "content/travel/europe/switzerland/lugano-2-jet-of-paradiso.jpg",
-            "caption": "Overlooking the Lake Lugano and the Jet d'Eau of Paradiso."
+            "caption": "Overlooking the Lake Lugano and the Jet d'Eau of Paradiso.",
+            "alt": "Two red benches facing Lake Lugano and its fountain."
         },
         {
             "src": "content/travel/europe/switzerland/lugano-1.jpg",
-            "caption": "Lakeside sunset serenity in Lugano."
+            "caption": "Lakeside sunset serenity in Lugano.",
+            "alt": "Moored boats silhouetted against a purple sunset."
         },
         {
             "src": "content/travel/europe/switzerland/zermatt-1.jpg",
-            "caption": "The village of Zermatt with its Christmas charm."
+            "caption": "The village of Zermatt with its Christmas charm.",
+            "alt": "A Christmas tree in a narrow Zermatt street."
         },
         {
             "src": "content/travel/europe/switzerland/zermatt-golden-matterhorn-sunrise.jpg",
-            "caption": "First light hitting the peak of the Matterhorn, taken from a village house at early morn."
+            "caption": "First light hitting the peak of the Matterhorn, taken from a village house at early morn.",
+            "alt": "The Matterhorn’s tip catches the sunrise above village roofs."
         },
         {
             "src": "content/travel/europe/switzerland/zermatt-matterhorn-1.jpg",
-            "caption": "During a snowshoeing session in Gornergrat."
+            "caption": "During a snowshoeing session in Gornergrat.",
+            "alt": "The blue face of the Matterhorn beside a steep snowbank."
         },
         {
             "src": "content/travel/europe/switzerland/zermatt-matterhorn-1-droneshot.jpg",
-            "caption": "Drone perspective of the mighty Matterhorn."
+            "caption": "Drone perspective of the mighty Matterhorn.",
+            "alt": "Snow-covered ridges stretching toward the Matterhorn."
         },
         {
             "src": "content/travel/europe/switzerland/zermatt-matterhorn-2-droneshot.jpg",
-            "caption": "Staring at that beauty."
+            "caption": "Staring at that beauty.",
+            "alt": "A hiker faces the Matterhorn across a snowy valley."
         },
         {
             "src": "content/travel/europe/switzerland/zermatt-matterhorn-3-droneshot-train.jpg",
-            "caption": "The Gornergrat railway snaking up the mountain in the distance."
+            "caption": "The Gornergrat railway snaking up the mountain in the distance.",
+            "alt": "Rail tracks curve through a snowy mountain landscape."
         },
         {
             "src": "content/travel/europe/shadow.jpg",
-            "caption": "That's all for now, cheers!"
+            "caption": "That's all for now, cheers!",
+            "alt": "A long shadow falls across leaf-strewn pavement."
         }
     ]
 }

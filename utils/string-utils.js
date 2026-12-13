@@ -1,4 +1,5 @@
-export function escapeHtml(str: string | null | undefined): string {
+/** @param {string | null | undefined} str */
+export function escapeHtml(str) {
     if (str == null) return '';
     return String(str)
         .replaceAll('&', '&amp;')

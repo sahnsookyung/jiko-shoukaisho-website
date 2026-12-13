@@ -1,0 +1,56 @@
+<!-- Portrait-only extensions of the sky and floor. The page center stays at y=383. -->
+<g xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <defs>
+        <filter id="bloom" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".011 .014" numOctaves="5" seed="7" result="pigment"/>
+            <feDisplacementMap in="SourceGraphic" in2="pigment" scale="102" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <linearGradient id="sky-wash" x2="0" y2="1">
+            <stop stop-color="#7b6954"/>
+            <stop offset=".36" stop-color="#b6a083"/>
+            <stop offset=".81" stop-color="#daccb0"/>
+        </linearGradient>
+        <linearGradient id="sienna" x2=".35" y2="1">
+            <stop stop-color="#62503c"/>
+            <stop offset=".65" stop-color="#473625"/>
+            <stop offset="1" stop-color="#302318"/>
+        </linearGradient>
+    </defs>
+
+    <g filter="url(#bloom)">
+        <!-- Dilute washes under the more opaque color. -->
+        <path fill="#29251e" d="M123 32Q106 -166 256 -128Q379 -146 483 -96T836 -187Q888 -352 1053 -336Q1142 -331 1132 -431Q1114 -569 1252 -522Q1434 -449 1380 -260L1499 -55L1351 -26L819 -10L636 -29L339 -6Z"/>
+        <path fill="#52483b" d="M514 -16Q604 -81 698 -75Q752 -224 903 -180Q991 -225 989 -277Q1086 -387 1187 -353Q1219 -453 1354 -444L1335 -145L1390 -19L1137 3L799 3Z"/>
+        <path fill="#8f7f67" d="M754 -34Q785 -111 937 -113C990 -214 1033 -181 1078 -278Q1119 -327 1180 -298Q1284 -332 1292 -399Q1430 -431 1411 -222L1389 12L801 25Z"/>
+        <path fill="url(#sky-wash)" d="M769 18Q804 -49 922 -64Q945 -91 1037 -111Q1064 -194 1146 -214Q1111 -296 1223 -287Q1249 -322 1308 -301Q1363 -349 1419 -311L1388 7L1198 38L902 32Z"/>
+        <path fill="#ccbd9f" opacity=".55" d="M910 -33Q981 -80 1103 -58Q1146 -81 1197 -57Q1253 -80 1367 -59Q1305 -57 1281 -30L1097 -39Z"/>
+        <path fill="#73604b" opacity=".47" d="M1161 -124Q1193 -151 1245 -142Q1292 -203 1332 -151L1374 -149Q1252 -134 1222 -119Z"/>
+        <path fill="#64503b" opacity=".48" d="M914 -159Q960 -209 1087 -181L1076 -149Q1011 -178 966 -146Z"/>
+        <path fill="#17140f" d="M124 5Q189 -99 378 -95Q426 -168 557 -96Q638 -78 784 -23L677 6Z"/>
+        <use xlink:href="#pool" transform="translate(202 -125) rotate(60) scale(2.5 3.8)" fill="#28231b"/>
+
+        <!-- Dark ink collects beneath the desk and spills down the left margin. -->
+        <path fill="#201a14" d="M55 769L333 749L681 810L1009 788Q1312 780 1402 900Q1264 964 1079 927Q850 948 762 1029Q755 1143 619 1128C498 1121 573 1312 443 1288Q292 1265 305 1149Q196 1166 127 1019Z"/>
+        <path fill="#332719" d="M72 812Q195 719 363 789T748 865Q761 939 609 962Q537 991 511 1104Q487 1181 405 1171Q285 1200 260 1045L127 1058Z"/>
+        <path fill="url(#sienna)" d="M109 792L231 738L358 805Q397 912 551 888C517 913 507 901 443 928Q421 998 363 985Q386 1089 303 1091Q237 1023 239 944L113 949Z"/>
+        <path fill="#887154" opacity=".44" d="M160 943Q223 850 210 803L271 780L203 940L283 845L210 1013ZM268 1022L318 797L342 815ZM367 862L525 920L455 920Z"/>
+        <path fill="#100e0c" d="M377 761L1052 774L1365 724Q1297 876 1115 849Q991 880 956 831Q936 889 757 869Q619 977 519 840Q453 872 377 761Z"/>
+        <use xlink:href="#pool" transform="translate(437 1028) scale(2.8 3.7)" fill="#4a3622"/>
+        <use xlink:href="#pool" transform="translate(438 1196) scale(2.2 3)" fill="#302116"/>
+        <use xlink:href="#pool" transform="translate(1092 -390) scale(1.7 2.1)" fill="#574939"/>
+    </g>
+    <g fill="#907650">
+        <use xlink:href="#spray" transform="translate(226 -186) rotate(-30) scale(1.1)"/>
+        <use xlink:href="#spray" transform="translate(883 -249) rotate(-84) scale(2.1)"/>
+        <use xlink:href="#splash" transform="translate(1155 -488) rotate(-28) scale(1.62)"/>
+        <use xlink:href="#pool" transform="translate(1089 -542) scale(.62)"/>
+        <use xlink:href="#splash" transform="translate(488 -105) scale(1.08)"/>
+    </g>
+    <g fill="#795c36">
+        <use xlink:href="#splash" transform="translate(543 897) rotate(74) scale(.83)"/>
+        <use xlink:href="#spray" transform="translate(353 1175) rotate(145) scale(2.24)"/>
+        <use xlink:href="#splash" transform="translate(560 1128) rotate(163) scale(1.4)"/>
+        <use xlink:href="#pool" transform="translate(632 980) rotate(40) scale(.94)"/>
+        <use xlink:href="#splash" transform="translate(413 1324) rotate(210) scale(.92)"/>
+    </g>
+</g>

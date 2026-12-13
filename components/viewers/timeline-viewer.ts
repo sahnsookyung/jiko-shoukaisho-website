@@ -1,159 +1,125 @@
 import '../ui/navigation-arrows';
 import { escapeHtml } from '../../utils/string-utils';
-import { parseFrameSvg } from './utils/frame-svg';
+import readingStyles from './reading-frame.css?inline';
 
 interface TimelineEvent {
-  year: string;
-  title: string;
-  description: string;
+    year: string;
+    title: string;
+    description: string;
 }
 
 interface TimelineData {
-  events: TimelineEvent[];
+    events: TimelineEvent[];
 }
 
 class TimelineViewer extends HTMLElement {
-  private _frameSvg?: string;
-  private _data?: TimelineData;
+    private readonly viewport: HTMLElement;
+    private readonly strip: HTMLElement;
+    private readonly arrows: HTMLElement;
+    private readonly count: HTMLElement;
+    private readonly observer = new ResizeObserver(() => this.reflow());
+    private anchor?: Element;
+    private lastWidth = 0;
 
-  constructor() {
-    super();
-    this.attachShadow({ mode: 'open' });
-  }
+    constructor() {
+        super();
+        const root = this.attachShadow({ mode: 'open' });
+        root.innerHTML = `
+            <style>${readingStyles}</style>
+            <div class="wrap timeline">
+                <div class="context">
+                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 18V5a2 2 0 0 1 4 0v13a2 2 0 0 1-4 0Zm14 0V5a2 2 0 0 1 4 0v13a2 2 0 0 1-4 0ZM7 6h10M7 18h10M10 10h4m-4 4h3"/>
+                    </svg>
+                    Timeline
+                </div>
+                <div class="paper">
+                    <div class="content-area" tabindex="0" role="region" aria-label="Timeline">
+                        <ol class="timeline-strip" role="list"></ol>
+                    </div>
+                </div>
+                <div class="nav">
+                    <navigation-arrows><span class="count" role="status"></span></navigation-arrows>
+                </div>
+            </div>`;
+        this.viewport = root.querySelector('.content-area')!;
+        this.strip = root.querySelector('.timeline-strip')!;
+        this.arrows = root.querySelector('navigation-arrows')!;
+        this.count = root.querySelector('.count')!;
+        this.arrows.addEventListener('prev', () => this.step(-1));
+        this.arrows.addEventListener('next', () => this.step(1));
+        this.viewport.addEventListener('scroll', () => this.updatePosition());
+    }
 
-  set frameSvg(v: string) { this._frameSvg = v; this.render(); }
-  set data(v: TimelineData) { this._data = v; this.render(); }
+    set data(value: TimelineData) {
+        this.strip.innerHTML = value.events.map(event => `
+            <li class="timeline-item">
+                <p class="year">${escapeHtml(event.year)}</p>
+                <h2 class="title">${escapeHtml(event.title)}</h2>
+                <p class="desc">${escapeHtml(event.description)}</p>
+            </li>`).join('') || '<li>No events yet</li>';
+        this.anchor = undefined;
+        this.viewport.scrollTo(0, 0);
+        if (this.isConnected) this.reflow();
+    }
 
-  connectedCallback(): void {
-    this.render();
-  }
+    connectedCallback(): void {
+        // Set the initial page count before observing the space left by its controls.
+        this.reflow();
+        this.observer.observe(this.viewport);
+    }
 
-  render(): void {
-    if (!this._frameSvg || !this._data || !this.shadowRoot) return;
+    disconnectedCallback(): void {
+        this.observer.disconnect();
+    }
 
-    // 1. PARSE & CLEAN SVG (util)
-    const parsed = parseFrameSvg(this._frameSvg, { defaultW: 1376, defaultH: 768 });
-    if (!parsed) return;
+    private step(direction: number): void {
+        const card = this.strip.firstElementChild;
+        if (!card) return;
+        const width = card.getBoundingClientRect().width;
+        const index = Math.round(this.viewport.scrollLeft / width);
+        this.viewport.scrollTo({ left: (index + direction) * width, top: 0 });
+    }
 
-    const { cleanSvgString, cssRatio, ratioVal } = parsed;
-
-    this.shadowRoot.innerHTML = `
-      <style>
-        :host { 
-          display: flex; 
-          width: 100%; 
-          height: 100%; 
-          align-items: center; 
-          justify-content: center;
-          overflow: hidden; 
+    private reflow(): void {
+        const width = this.viewport.clientWidth;
+        if (this.anchor && width !== this.lastWidth) {
+            // Rotation can turn a column in the scroll into a vertical list item.
+            const item = this.anchor.getBoundingClientRect();
+            const bounds = this.viewport.getBoundingClientRect();
+            if (this.arrows.getClientRects().length) {
+                this.viewport.scrollBy(item.left - bounds.left, 0);
+            } else {
+                this.viewport.scrollBy(0, item.top - bounds.top - parseFloat(getComputedStyle(this.viewport).paddingTop));
+            }
         }
+        this.lastWidth = width;
+        this.updatePosition();
+    }
 
-        .wrap { 
-          position: relative; 
-          aspect-ratio: ${cssRatio};
-          width: min(95vw, calc(95vh * ${ratioVal}));
-          container-type: inline-size;
-          margin: auto;
-          display: flex; 
-          align-items: center; 
-          justify-content: center;
+    private updatePosition(): void {
+        if (!this.viewport.clientWidth || this.viewport.clientWidth !== this.lastWidth) return;
+        if (!this.arrows.getClientRects().length) {
+            const { scrollTop, clientHeight, scrollHeight } = this.viewport;
+            const atEnd = scrollTop > 0 && scrollTop + clientHeight >= scrollHeight - 1;
+            const top = this.viewport.getBoundingClientRect().top + parseFloat(getComputedStyle(this.viewport).paddingTop);
+            const items = [...this.strip.children];
+            this.anchor = atEnd ? items.at(-1) : items.find(item => item.getBoundingClientRect().bottom > top + 1);
+            return;
         }
-
-        .frame { width: 100%; height: 100%; display: block; }
-        
-        /* 1. SCROLL VIEWPORT: Fixed to the frame, handles scrolling */
-        .content-area {
-          position: absolute;
-          left: 14%; right: 14%; top: 12%; bottom: 12%;
-          
-          display: flex;
-          /* Centers the strip vertically within the frame */
-          align-items: center; 
-          
-          overflow-x: auto;
-          overflow-y: hidden;
-          
-          /* Horizontal padding for the scroll track */
-          padding: 0 20px;
-          
-          font-family: 'Bilbo Swash Caps', cursive;
-          scrollbar-width: thin;
-          scrollbar-color: #5c4033 rgba(0,0,0,0.05); 
-
-          pointer-events: var(--viewer-pointer-events, auto);
-        }
-        
-        .content-area::-webkit-scrollbar { height: 8px; }
-        .content-area::-webkit-scrollbar-track { background: rgba(0,0,0,0.02); }
-        .content-area::-webkit-scrollbar-thumb { background-color: #5c4033; border-radius: 10px; border: 1px solid #e0d0b0; }
-
-        /* 2. INNER STRIP: Wraps items to sync their height */
-        .timeline-strip {
-          display: flex;
-          flex-direction: row;
-          
-          /* Crucial: Stretches all items to the height of the tallest one */
-          align-items: stretch; 
-          
-          /* Ensures the strip expands horizontally */
-          width: max-content; 
-          
-          /* Vertical padding creates breathing room inside the borders */
-          padding: 20px 0;
-        }
-
-        /* 3. ITEMS: The actual content cells */
-        .timeline-item {
-          flex: 0 0 clamp(200px, 25cqw, 280px);
-          min-width: 200px; 
-          text-align: center;
-          padding: 0 clamp(20px, 4cqw, 40px);
-          
-          border-right: 1px solid rgba(139, 69, 19, 0.2);
-          
-          /* Flex column ensures text is centered vertically within the stretched border */
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-        }
-        .timeline-item:last-child { border-right: none; }
-
-        .year { 
-          font-size: clamp(24px, 4cqw, 32px); 
-          font-weight: bold; 
-          color: #8B4513; 
-          margin-bottom: 8px; 
-        }
-        .title { 
-          font-size: clamp(18px, 3cqw, 36px); 
-          margin-bottom: 12px; 
-          color: #2c1a0b; 
-        }
-        .desc { 
-          font-size: clamp(16px, 2.5cqw, 24px); 
-          line-height: 1.4; 
-          color: #4a3b2a; 
-        }
-      </style>
-      
-      <div class="wrap">
-        <div class="frame">${cleanSvgString}</div>
-        
-        <div class="content-area">
-          <div class="timeline-strip">
-            ${(this._data.events || []).map(evt => `
-              <div class="timeline-item">
-                  <div class="year">${escapeHtml(evt.year)}</div>
-                  <div class="title">${escapeHtml(evt.title)}</div>
-                  <div class="desc">${escapeHtml(evt.description)}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-        
-      </div>
-    `;
-  }
+        const card = this.strip.firstElementChild;
+        if (!card) return;
+        const width = card.getBoundingClientRect().width;
+        const first = Math.round(this.viewport.scrollLeft / width) + 1;
+        const total = this.strip.children.length;
+        const last = Math.min(total, first + Math.round(this.viewport.clientWidth / width) - 1);
+        this.anchor = this.strip.children[last === total && first > 1 ? last - 1 : first - 1];
+        const label = `${first}–${last} of ${total}`;
+        if (this.count.textContent === label) return;
+        this.count.textContent = label;
+        this.arrows.setAttribute('can-prev', String(first > 1));
+        this.arrows.setAttribute('can-next', String(last < total));
+    }
 }
 
 customElements.define('timeline-viewer', TimelineViewer);

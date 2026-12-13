@@ -2,7 +2,6 @@
  * ID constants for DOM elements used in the filter.
  */
 export const IDS = {
-    filterSvg: 'event-horizon-svg-container',
     filter: 'event-horizon-filter',
     displacement: 'eh-displacement',
     blackHole: 'eh-blackhole'
@@ -12,24 +11,6 @@ export interface EHConfig {
     diameter: number;
     strength: number;
 }
-
-/**
- * Color matrix values to make the black hole opaque black.
- */
-export const BLACK_HOLE_MATRIX_ENABLED =
-    `0 0 0 0 0
-     0 0 0 0 0
-     0 0 0 0 0
-     0 0 20 -12 0`;
-
-/**
- * Color matrix values to make the black hole fully transparent.
- */
-export const BLACK_HOLE_MATRIX_DISABLED =
-    `0 0 0 0 0
-     0 0 0 0 0
-     0 0 0 0 0
-     0 0 0 0 0`;
 
 /**
  * Calculates the exact intercept needed to map Neutral Gray (128) to 0.5.

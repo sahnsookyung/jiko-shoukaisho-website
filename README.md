@@ -1,63 +1,50 @@
 # Interactive Portfolio (자기소개서 / 自己紹介書)
 
-Hi! This is an [interactive portal website](https://sookyungahn.com) that showcases who I am, including both my professional background and glimpses into my personal life. It is best enjoyed on a chromium based browser on a laptop or desktop.
+[Explore the landscape](https://sookyungahn.com) or [read the résumé](https://sookyungahn.com/resume/).
 
-## Overview
-
-The website is designed as a single-screen interactive experience. The user interacts with a main, highly optimized SVG landscape. Clicking on various "interactive regions" triggers overlays that display specific content through purpose-built viewers.
-
-## Key Features
-
-### 1. Interactive SVG Landscape
-- **Dynamic Overlays**: Hand-drawn interactive layers are mapped to specific content.
-- **Responsive Tooltips**: Hovering over interactive regions provides immediate context and descriptions.
-- **Seamless Navigation**: Transitions between the main view and content overlays are smooth and non-disruptive.
-
-### 2. Multi-Purpose Content Viewers
-- **Laptop Viewer**: Displays a digital resume, experience, and about sections.
-- **Thought Viewer**: A paginated bubble for reading reflections, supporting keyboard navigation.
-- **Gallery Viewer** (Camera Viewfinder): Showcases travel photography (Iceland, Europe, Japan, etc.) with local assets and captions.
-- **Timeline Viewer** (Scroll): A scrollable carousel for storytelling and chronological events.
-
-### 3. Special Effects
-These graphics could be quite heavy for some users, so they are toggleable.
-- **Event Horizon Effect**: A real-time `Three.js` particle system that follows the mouse, simulating a gravity well with redshift color interpolation.
-- **Korean "Waterfall" Effect**: A thematic background effect featuring falling Korean characters, paying homage to traditional aesthetics (Ancient Korean Style).
-- **Toggleable Controls**: Users can independently toggle these high-fidelity visual effects on or off.
-
-## Tech Stack
-
-- **Core**: Vanilla JavaScript (ES6+), HTML5, Semantic CSS.
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) for modern, utility-first styling (v4 with Vite integration).
-- **Graphics**: SVG (Scalable Vector Graphics), [Three.js](https://threejs.org/) for real-time particle simulations.
-- **Architecture**: Native **Web Components** (Custom Elements) for modular, framework-less viewer components.
-- **Security**: [DOMPurify](https://github.com/cure53/dompurify) for sanitizing dynamically injected content.
-- **Build Tool**: [Vite](https://vitejs.dev/) for an extremely fast development server and optimized production bundling.
-
-## Asset Optimization Pipeline
-
-A rigorous pipeline was used to ensure high visual quality while maintaining a small footprint:
-1. **Generation**: Initial designs were refined using AI-assisted prompt searching.
-2. **Vectorization**: JPEGs were converted to SVGs using `Vtracer` for near-lossless zooming.
-3. **Minification**: SVGs were minified using `svgo`.
-4. **Layering**: Inkscape was used to create precise bezier-path layers for interaction.
-5. **Node Reduction**: Path simplification in Inkscape (`Ctrl + L`) yielded size reductions of ~80%.
-6. **Precision Tuning**: Filesize was further reduced by limiting decimal precision in coordinate data.
+Use the painting or **Explore** to visit work, writing, the timeline and four photo albums. The laptop catches the light briefly on arrival. Reduced motion keeps the highlight still and turns off decorative movement. The traveler can share a photo using a fragment such as `/#travel/iceland/2`, move with the arrow keys or swipe, and close a viewer with Escape. Navigation opened from the scene also supports browser Back.
 
 ## Development
 
-To run the project locally, ensure you have Node.js installed, then run:
+Use Node 22.18+ or 24+ for the TypeScript tests. The first dev start or production build generates WebP variants from the art and the photographs with Sharp. Later runs reuse the generated files.
 
-```bash
-# Install dependencies
-npm install
-
-# Start development server
+```sh
+npm ci
 npm run dev
-
-# Build for production
-npm run build
 ```
+
+Run the browser checks against a fresh production build. Playwright starts and closes its own local preview server.
+
+```sh
+npm run check
+npm test
+npm run build
+npx playwright install chromium webkit
+npm run test:browser
+```
+
+`npm run preview` serves the last build. Deploy the resulting `dist/` directory. Preview serves static files, so the Worker tests exercise redirects separately.
+
+## Where to make changes
+
+- **Navigation and routes** — `config/content-map.ts` matches stable Inkscape region IDs to public fragments and viewer types. `scripts/render-home.mjs` generates the menu, identity, social links and the small inline interaction layer. Keep the original 1366 × 738 page and export the interactive group last in Inkscape.
+- **Painted edges** — `scripts/ink-edges.svg` adds pools of color and scattered drops to the original painting. The portrait composition extends the sky and floor with `scripts/portrait-wash.svg`. Both canvases share the same center and interactive paths. The build renders the textures once and the browser picks one image for its orientation and size.
+- **Explore** — the compass and label are in `index.html`, with a brushstroke in `components/ui/explore-stroke.svg`. The local Water Brush subset in `public/fonts/water-brush/` covers the letters in “Explore”. Update the subset if renaming the button.
+- **Movement** — `style.css` defines the laptop reflection and its reduced-motion state. `components/ui/effect-controls.ts` manages user settings, motion preferences and pausing. The pointer lens uses a canvas-generated displacement map and an SVG filter on a small patch of the artwork.
+- **Content** — edit the files under `public/content/`. The résumé supplies the shared profile. Keep résumé section and project IDs stable when renaming titles. Mark projects with `featured` for the printed selection. `scripts/render-resume.mjs` validates the data and renders the page as HTML before JavaScript runs.
+- **Laptop résumé** — the reader follows the section order in `public/content/resume.json`. Project names open their details on the standalone page. The screen painting and the frame are separate layers in `components/viewers/laptop-viewer.css` so their irregular edges stay visible as the text scrolls.
+- **Images** — add the original photo and an entry with `src`, `alt` and `caption` to its album. Use a path like `content/travel/japan/torii.jpg`. Restart the dev server after editing a manifest or artwork. `scripts/media.mjs` generates the responsive files and manifests under ignored `public/generated/`. It publishes referenced originals for the full-size links, leaving unused photos, authoring tools and intermediary artwork out of the build. Rebuild this disposable cache after changing encoder settings.
+- **Viewers** — the native dialog handles focus, cancellation, loading and errors. Web Components in `components/viewers/` handle the content. Small screens use a close-up of each original painting behind the text. The camera markings appear only when both strips fit outside the photograph. The painted laptop opens the illustrated reader on every screen. Explore links directly to the standalone résumé.
+
+## Updating the download
+
+Run `npm run print:resume` to regenerate the two-page PDF from the same data as the web page. This replaces the tracked file. To include the optional email and portrait as in the current download, supply the original values through the environment. Keep the source portrait outside the public directory.
+
+```sh
+RESUME_EMAIL="your address" RESUME_PORTRAIT="/path/to/headshot.jpg" npm run print:resume
+```
+
+Omitting those variables produces a copy without those details. The public download contains whatever information you supply. Check both pages before publishing.
 
 ## JobScout Endpoint
 
@@ -68,12 +55,6 @@ URL changes. The default is `https://jobscout.sookyungahn.com`.
 
 `npm run build` compiles `src/worker.ts` into `dist/_worker.js` so Cloudflare
 Pages Git deployments activate Pages Functions advanced mode automatically.
-
-## TODO
-- Add a new graphic and add a section for portfolio as we build.
-- Add more content to website.
-
----
 
 ## License
 The source code for this website is licensed under the MIT License (see the LICENSE file for details).

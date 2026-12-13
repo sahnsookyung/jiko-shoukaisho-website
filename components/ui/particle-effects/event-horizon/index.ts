@@ -1,153 +1,79 @@
-import { IDS, getConfig, BLACK_HOLE_MATRIX_ENABLED, BLACK_HOLE_MATRIX_DISABLED } from './config';
-import { ensureFilterInstalled, applyFilterToApp, cacheRefs, EHState } from './dom';
+import { getConfig, getNeutralIntercept, IDS } from './config';
+import { createGravityMap } from './gravityMap';
+import { buildFilterMarkup } from './filterMarkup';
 
+// Filter just the small moving patch under the cursor. The painting and its
+// keyboard targets stay in place, and a stationary pointer costs no frames.
+export function initEventHorizon(scene: HTMLElement) {
+    const image = scene.querySelector<HTMLImageElement>('#landscape')!;
+    const patch = document.createElement('div');
+    patch.className = 'lens';
+    patch.setAttribute('aria-hidden', 'true');
+    const filter = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    filter.setAttribute('width', '0');
+    filter.setAttribute('height', '0');
+    filter.setAttribute('aria-hidden', 'true');
+    let frame = 0;
+    let x = 0, y = 0, targetX = 0, targetY = 0;
+    let radius = 0;
+    let map: string | undefined;
 
-export interface EHController {
-    start(): void;
-    stop(): void;
-    setEnabled(enabled: boolean): void;
-    isEnabled(): boolean;
-}
+    function move() {
+        x += (targetX - x) * .2;
+        y += (targetY - y) * .2;
+        const left = Math.round(x - radius);
+        const top = Math.round(y - radius);
+        patch.style.transform = `translate(${left}px, ${top}px)`;
+        patch.style.backgroundPosition = `${-left}px ${-top}px`;
+        frame = Math.hypot(targetX - x, targetY - y) > .5 ? requestAnimationFrame(move) : 0;
+    }
 
-/**
- * Initializes the Event Horizon effect (Black Hole Gravitational Lensing).
- * 
- * @param {boolean} debug - If true, displays the underlying displacement map for debugging.
- * @returns {EHController} Control methods.
- */
-export function initEventHorizon(debug: boolean = false, autoStart = true): EHController {
-    const STATE: EHState = {
-        animationId: null,
-        resizeListener: null,
-        mouseListener: null,
-        config: null,
-        effectEnabled: true,
-        refs: {
-            appContainer: null,
-            filterContainer: null,
-            lensElement: null,
-            displacementMap: null,
-            holeMatrix: null
+    function follow(event: PointerEvent) {
+        if (event.pointerType !== 'mouse' || !image.naturalWidth) return;
+        // Let the laptop's own edge light and label remain undistorted.
+        if (event.target instanceof Element && event.target.id === 'laptop') {
+            if (patch.isConnected) clear();
+            return;
         }
-    };
-
-    /**
-     * Toggles the visual effect without removing the filter from the DOM.
-     * This prevents layout shifts by swapping the input map to a neutral one.
-     * 
-     * @param {boolean} enabled 
-     */
-    const setEffectEnabled = (enabled: boolean): void => {
-        STATE.effectEnabled = enabled;
-        cacheRefs(STATE);
-
-        if (!STATE.refs.filterContainer) return;
-
-        // SWAP LOGIC: calibratedMap vs neutralMap
-        if (STATE.refs.displacementMap) {
-            STATE.refs.displacementMap.setAttribute('in2', enabled ? 'calibratedMap' : 'neutralMap');
+        const bounds = scene.getBoundingClientRect();
+        targetX = event.clientX - bounds.left;
+        targetY = event.clientY - bounds.top;
+        if (!patch.isConnected) {
+            x = targetX;
+            y = targetY;
+            const config = getConfig();
+            radius = config.diameter / 2;
+            map ??= createGravityMap(256);
+            filter.innerHTML = buildFilterMarkup({
+                ...config, gradientUrl: map, neutralIntercept: getNeutralIntercept(),
+            });
+            document.body.append(filter);
+            patch.style.cssText = `width:${config.diameter}px;height:${config.diameter}px;
+                background-image:url("${image.currentSrc}");background-size:${bounds.width}px ${bounds.height}px;
+                filter:url(#${IDS.filter})`;
+            image.after(patch);
         }
+        if (!frame) frame = requestAnimationFrame(move);
+    }
 
-        if (STATE.refs.holeMatrix) {
-            STATE.refs.holeMatrix.setAttribute('values', enabled ? BLACK_HOLE_MATRIX_ENABLED : BLACK_HOLE_MATRIX_DISABLED);
-        }
-    };
-
-    const bindInput = (): void => {
-        cacheRefs(STATE);
-        if (!STATE.refs.appContainer) return;
-
-        let targetX = 0, targetY = 0;
-        let currentX = 0, currentY = 0;
-
-        STATE.resizeListener = () => {
-            STATE.config = getConfig();
-            // Update scale on resize only
-            if (STATE.refs.displacementMap && STATE.config) {
-                STATE.refs.displacementMap.setAttribute('scale', String(STATE.config.strength));
-            }
-            if (STATE.refs.lensElement && STATE.config) {
-                STATE.refs.lensElement.setAttribute('width', String(STATE.config.diameter));
-                STATE.refs.lensElement.setAttribute('height', String(STATE.config.diameter));
-            }
-        };
-        globalThis.addEventListener('resize', STATE.resizeListener);
-
-        STATE.mouseListener = (e: MouseEvent) => {
-            let localX = e.clientX;
-            let localY = e.clientY;
-            if (STATE.refs.appContainer) {
-                const rect = STATE.refs.appContainer.getBoundingClientRect();
-                localX = e.clientX - rect.left;
-                localY = e.clientY - rect.top;
-            }
-            if (STATE.config) {
-                targetX = localX - (STATE.config.diameter / 2);
-                targetY = localY - (STATE.config.diameter / 2);
-            }
-        };
-        globalThis.addEventListener('mousemove', STATE.mouseListener);
-
-        const animate = (): void => {
-            currentX += (targetX - currentX) * 0.15;
-            currentY += (targetY - currentY) * 0.15;
-            if (STATE.refs.lensElement) {
-                STATE.refs.lensElement.setAttribute('x', String(currentX));
-                STATE.refs.lensElement.setAttribute('y', String(currentY));
-            }
-            STATE.animationId = requestAnimationFrame(animate);
-        };
-        STATE.animationId = requestAnimationFrame(animate);
-    };
-
-    const unbindInput = (): void => {
-        if (STATE.animationId) {
-            cancelAnimationFrame(STATE.animationId);
-            STATE.animationId = null;
-        }
-        if (STATE.resizeListener) {
-            globalThis.removeEventListener('resize', STATE.resizeListener);
-            STATE.resizeListener = null;
-        }
-        if (STATE.mouseListener) {
-            globalThis.removeEventListener('mousemove', STATE.mouseListener);
-            STATE.mouseListener = null;
-        }
-    };
-
-    const start = (): void => {
-        stop();
-        // Safari check moved to init call site
-        STATE.config = getConfig();
-        ensureFilterInstalled(STATE, debug);
-        applyFilterToApp(STATE);
-        setEffectEnabled(true);
-        bindInput();
-    };
-
-    const stop = (): void => {
-        unbindInput();
-        const filterContainer = document.getElementById(IDS.filterSvg);
-        if (filterContainer) {
-            const displacementMap = filterContainer.querySelector(`#${IDS.displacement}`);
-            if (displacementMap) {
-                displacementMap.setAttribute('in2', 'neutralMap');
-            }
-            const holeMatrix = filterContainer.querySelector(`#${IDS.blackHole}`);
-            if (holeMatrix) {
-                holeMatrix.setAttribute('values', BLACK_HOLE_MATRIX_DISABLED);
-            }
-        }
-    };
-
-    if (autoStart) {
-        start();
+    function clear() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        patch.remove();
+        filter.remove();
     }
 
     return {
-        start,
-        stop,
-        setEnabled: setEffectEnabled,
-        isEnabled: () => STATE.effectEnabled
+        start() {
+            scene.addEventListener('pointermove', follow);
+            scene.addEventListener('pointerleave', clear);
+            window.addEventListener('resize', clear);
+        },
+        stop() {
+            scene.removeEventListener('pointermove', follow);
+            scene.removeEventListener('pointerleave', clear);
+            window.removeEventListener('resize', clear);
+            clear();
+        },
     };
 }

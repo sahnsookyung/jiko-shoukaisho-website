@@ -1,81 +1,66 @@
-/**
- * Controller interface for effects.
- */
-interface EffectController {
-    start(): void;
-    stop(): void;
-}
+import { initWatermark } from '../korean-words-bg/korean-words-bg';
+import { initEventHorizon } from './particle-effects/event-horizon';
+import { isSafari } from '../../utils/browser-detection';
 
-/**
- * Creates and manages the effect toggle controls for Korean background and Event Horizon effects.
- * @param {EffectController} watermarkCtrl - Controller for the Korean background watermark effect
- * @param {EffectController} horizonCtrl - Controller for the Event Horizon effect
- * @returns {HTMLElement} The container element with toggle controls
- */
-export function createEffectControls(
-    watermarkCtrl: EffectController | undefined,
-    horizonCtrl: EffectController | undefined
-): HTMLElement {
-    const container = document.createElement('div');
-    container.style.cssText = `
-        display: flex; flex-direction: column; gap: clamp(4px, 1vmin, 10px); z-index: 0;
-        font-family: sans-serif;
-        align-items: center;
-        text-align: center;
-    `;
-
-
-
-    const heading = document.createElement('div');
-    heading.innerHTML = 'Effect<br>Control'; // stacked text
-    heading.style.cssText = `
-        font-size: clamp(7px, 1vmin, 10px);
-        font-weight: 600;
-        color: #bb7422ff;
-        margin-bottom: clamp(1px, 0.5vmin, 5px);
-        line-height: 1.05;
-    `;
-    container.appendChild(heading);
-
-    const createToggle = (symbol: string, label: string, onClick: (active: boolean) => void, initialState = true): HTMLElement => {
-        const btn = document.createElement('div');
-        btn.innerHTML = symbol;
-        btn.title = label;
-        btn.style.cssText = `
-            font-size: clamp(18px, 3.5vmin, 28px); cursor: pointer; user-select: none;
-            opacity: ${initialState ? '0.9' : '0.6'};
-            transition: opacity 0.5s; color: #bb7422ff;
-        `;
-        let active = initialState;
-        btn.addEventListener('click', () => {
-            active = !active;
-            btn.style.opacity = active ? '0.9' : '0.6';
-            onClick(active);
+export function setupEffects(scene: HTMLElement) {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const pointer = matchMedia('(hover: hover) and (pointer: fine)');
+    const effects = [
+        { id: 'letters', controller: initWatermark(), supported: () => true },
+        { id: 'lens', controller: initEventHorizon(scene), supported: () => pointer.matches && !isSafari() },
+    ];
+    const state = effects.map(effect => {
+        let enabled = !isSafari();
+        try {
+            const saved = localStorage.getItem('portfolio-' + effect.id);
+            if (saved !== null) enabled = saved === 'on';
+        } catch { /* Settings still work for this page. */ }
+        const button = document.getElementById(effect.id) as HTMLButtonElement;
+        button.addEventListener('click', () => {
+            enabled = !enabled;
+            try { localStorage.setItem('portfolio-' + effect.id, enabled ? 'on' : 'off'); } catch { /* Optional */ }
+            apply();
         });
-        return btn;
-    };
-
-    const toggleWatermark = createToggle('㉿', 'Toggle Korean background effect (on, off)', (active) => {
-        active ? watermarkCtrl?.start() : watermarkCtrl?.stop();
+        let running = false;
+        return (paused: boolean) => {
+            button.hidden = !effect.supported();
+            button.disabled = reducedMotion.matches;
+            button.setAttribute('aria-pressed', String(enabled && !reducedMotion.matches));
+            const active = enabled && !paused && !button.hidden && !button.disabled;
+            if (active === running) return;
+            running = active;
+            if (active) effect.controller.start();
+            else effect.controller.stop();
+        };
     });
+    let paused = false;
+    function apply() {
+        document.getElementById('effects')!.hidden = reducedMotion.matches;
+        state.forEach(update => update(paused));
+    }
+    pointer.addEventListener('change', apply);
+    reducedMotion.addEventListener('change', apply);
 
-    const toggleEventHorizon = createToggle('⦵', 'Toggle event horizon effect (on, off)', (active) => {
-        active ? horizonCtrl?.start() : horizonCtrl?.stop();
-    });
-
-    container.appendChild(toggleWatermark);
-    container.appendChild(toggleEventHorizon);
-
-    const updateLayout = () => {
-        const isHorizontal = container.getAttribute('layout') === 'horizontal';
-        container.style.flexDirection = isHorizontal ? 'row' : 'column';
-        container.style.gap = isHorizontal ? '20px' : 'clamp(4px, 1vmin, 10px)';
-        heading.style.display = isHorizontal ? 'none' : 'block';
+    // Reveal the laptop only on an untouched page, after the painting arrives.
+    const firstVisit = new AbortController();
+    const finish = () => {
+        firstVisit.abort();
+        scene.classList.remove('hint');
     };
-
-    const observer = new MutationObserver(updateLayout);
-    observer.observe(container, { attributes: true, attributeFilter: ['layout'] });
-    updateLayout(); // Initial run
-
-    return container;
+    if (!location.hash && !reducedMotion.matches) {
+        for (const event of ['pointerdown', 'keydown']) {
+            document.addEventListener(event, finish, { once: true, signal: firstVisit.signal });
+        }
+        scene.querySelector('#laptop')!.addEventListener('pointermove', finish, { signal: firstVisit.signal });
+        reducedMotion.addEventListener('change', finish, { signal: firstVisit.signal });
+        const image = scene.querySelector('img')!;
+        void image.decode().then(() => {
+            if (firstVisit.signal.aborted) return;
+            scene.classList.add('hint');
+            scene.querySelector('#light')!.addEventListener('animationend', event => {
+                if (event.target === event.currentTarget) finish();
+            }, { signal: firstVisit.signal });
+        }).catch(finish);
+    }
+    return { pause(value: boolean) { paused = value; apply(); } };
 }

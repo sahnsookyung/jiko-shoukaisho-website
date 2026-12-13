@@ -1,0 +1,72 @@
+:host { width: 100%; height: 100%; display: grid; place-items: center; }
+* { box-sizing: border-box; }
+.wrap { position: relative; width: 100%; height: 100%; background: var(--surface); }
+article {
+    position: absolute;
+    inset: calc(64px + env(safe-area-inset-top)) 0 0;
+    color: var(--ink);
+    overflow: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+    padding: 0 max(6vw, env(safe-area-inset-right))
+        calc(32px + env(safe-area-inset-bottom)) max(6vw, env(safe-area-inset-left));
+    font: 1.125rem/1.58 'Source Sans 3', system-ui, sans-serif;
+    pointer-events: var(--viewer-pointer-events);
+    scrollbar-width: thin;
+    scroll-padding-block: 1rem;
+}
+article > * { max-width: 67ch; margin-inline: auto; }
+article:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+a { font-weight: 600; color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+header, .heading, nav, .profiles { display: flex; gap: .2em 1em; flex-wrap: wrap; }
+header, .heading { justify-content: space-between; }
+header { align-items: center; }
+.heading { align-items: baseline; }
+nav a, article > a, .profiles a { display: flex; align-items: center; min-height: 44px; }
+h2, h3 { font: 700 2em/1.22 'Poiret One', system-ui, sans-serif; margin-block: 0; }
+h3 { font-size: 1.35em; border-bottom: 1px solid var(--muted); padding-bottom: .18em; margin-bottom: .5em; }
+h4 { margin: 0; font-size: 1em; font-weight: 650; }
+.role, h4 span, .period { color: var(--muted); }
+.role { margin: .15em 0 0; }
+.period { font-size: .9em; font-variant-numeric: tabular-nums; }
+section { margin-block: 1.25em; }
+section p, ul { margin-block: .5em 0; }
+ul { padding-left: 1.25em; }
+li + li { margin-top: .4em; }
+p, li { text-wrap: pretty; }
+.entry + .entry, .profiles { border-top: 1px solid var(--line); margin-top: 1em; padding-top: 1em; }
+
+@media (forced-colors: none) and ((width < 56rem) or (height < 36rem)) {
+    /* Zoom into the forest inside the cutout, clear of its transparent perimeter. */
+    .wrap::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url('/generated/frames/laptop-screen-cutout.webp') center / max(170vw, 305dvh) auto no-repeat;
+        opacity: .1;
+        pointer-events: none;
+    }
+}
+
+@media (min-width: 56rem) and (min-height: 36rem) and (forced-colors: none) {
+    /* Keep the original cutout behind the text. The frame itself defines the uneven edges. */
+    .wrap {
+        width: min(96vw, 159vh);
+        width: min(96vw, 159dvh);
+        max-width: max(var(--frame-limit), (100dvh - 124px) * 2202 / 1229);
+        aspect-ratio: 2202 / 1229;
+        height: auto;
+        container-type: inline-size;
+        background: var(--surface) url('/generated/frames/laptop-screen-cutout.webp') center / 100% 100% no-repeat;
+    }
+    .wrap::before, .wrap::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+    .wrap::before { background: var(--surface); opacity: .9; }
+    .wrap::after { background: url('/generated/frames/laptop-frame.webp') center / 100% 100% no-repeat; }
+    article {
+        inset: 19% 18% 20.5% 17%;
+        padding: 1.45cqw 3cqw;
+        font-size: clamp(1.125rem, 1.46cqw, 1.4rem);
+    }
+}

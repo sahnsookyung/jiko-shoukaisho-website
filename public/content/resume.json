@@ -4,47 +4,49 @@
   "pdfUrl": "/content/Soo Kyung Ahn Resume.pdf",
   "sections": [
     {
+      "id": "summary",
+      "kind": "summary",
       "title": "Summary",
       "items": [
         {
-          "company": "",
-          "role": "",
-          "period": "",
-          "description": "Fullstack Software Engineer with 3.5 years' professional experience building reliable, high-throughput services for banking and digital goods platforms. Skilled in Kubernetes and AWS with strong observability, production readiness, and stakeholder management. Hands-on integration of LLM-powered features into backend workflows across local and GPU-hosted inference.",
-          "highlights": []
+          "description": "I build payment services and software for audio localisation. At Electrum Payments, I spent 3.5 years working on systems that processed millions of transactions a day for South African banks and retailers. At Hudson AI, I automated parts of the audio production workflow."
         }
       ]
     },
     {
+      "id": "professional-experience",
+      "kind": "experience",
       "title": "Professional Experience",
       "items": [
         {
           "company": "Hudson AI",
           "role": "Contract Specialist",
-          "period": "Jul–Sep 2026",
+          "period": "Jul - Sep 2026",
           "description": "Audio Localisation and Workflow Tooling | Seoul, South Korea",
           "highlights": [
-            "Built and rolled out a custom UI overlay and batch-generation automation for an internal localisation platform, delivering an estimated 3–12× improvement across common workflow steps. Demonstrations and training supported adoption by nearly the entire audio localisation team.",
-            "Reviewed Korean and English transcriptions and generated speech against source audio and video; recorded error categories and explanations of review decisions."
+            "Built an interface and batch generator for an internal localisation platform. These tools made common workflow steps an estimated 3 to 12 times faster. Demonstrations and training supported adoption by nearly the entire audio localisation team.",
+            "Checked Korean and English transcripts and generated speech against source audio and video. Documented error categories and the reasoning behind review decisions."
           ]
         },
         {
           "company": "Electrum Payments",
           "role": "Software Engineer - Digital Goods and Services Team",
           "period": "2022 - 2025",
-          "description": "Built and operated services processing millions of transactions per day for top South African banks and retailers, improving transaction success rates and reducing incident MTTR via targeted observability dashboards.",
+          "description": "Built and operated high-volume payment services for South African banks and retailers. Improved transaction success rates and reduced time to resolve incidents with targeted dashboards.",
           "highlights": [
-            "Led the development and maintenance of backend services for digital goods (airtime, vouchers, money transfers, lotto), powering high-volume transactions across South Africa's top banks and national retailers.",
-            "Designed modular, plugin-based components enabling faster feature delivery and safer rollouts across multiple clients on the same platform.",
-            "Drove test automation (JUnit, Mockito), code quality (+80% on SonarQube), and CI/CD robustness (GitHub Actions, CircleCI) to support frequent, low-risk production releases.",
-            "Operated services on AWS EKS with Istio, owning deployment strategies, routing, and runtime diagnostics, and reducing incident MTTR through targeted Kibana/Elasticsearch dashboards.",
-            "Partnered with DevOps to integrate Kafka, SQS/SNS, Route53, and observability tooling into developer workflows, improving deployment reliability and debugging speed.",
-            "Prototyped internal Al-powered tools including an LLM-based code review bot and automated ticket triage system to streamline engineering and support workflows."
+            "Led development and maintenance of services for airtime, vouchers, money transfers and lottery purchases.",
+            "Designed modular plugins to speed up feature delivery and make releases safer across clients on the same platform.",
+            "Expanded automated tests with JUnit and Mockito, used SonarQube for code quality checks and improved CI/CD pipelines in GitHub Actions and CircleCI.",
+            "Ran services on AWS EKS with Istio. Managed deployments, routing and diagnostics, and built dashboards in Kibana and Elasticsearch.",
+            "Worked with DevOps to integrate Kafka, SQS, SNS, Route 53 and monitoring tools into developer workflows.",
+            "Prototyped AI-powered tools for code review and automated ticket triage."
           ]
         }
       ]
     },
     {
+      "id": "education",
+      "kind": "education",
       "title": "Education",
       "items": [
         {
@@ -53,7 +55,7 @@
           "period": "2021",
           "description": "Postgraduate specialization in Computer Science.",
           "highlights": [
-            "Thesis Focus: Nature simulation studying various techniques for improving immersion and user engagement using Virtual Reality (Unity) & HCI."
+            "Studied how nature simulations in virtual reality could improve immersion and engagement, using Unity and human-computer interaction research."
           ]
         },
         {
@@ -62,179 +64,335 @@
           "period": "2018 - 2020",
           "description": "Double major undergraduate degree.",
           "highlights": [
-            "Capstone Project: Visualization environment for complex molecules in the domain of drug design.",
+            "Built a capstone project to visualise complex molecules for drug design.",
             "Dean's Merit List"
           ]
         }
       ]
     },
     {
+      "id": "technical-skills",
+      "kind": "skills",
       "title": "Technical Skills",
       "items": [
         {
-          "company": "",
-          "role": "",
-          "period": "",
-          "description": "Technical Stack: Java, Python, MySQL, PostgresSQL, AWS, Kubernetes, Kafka, Elasticsearch, .",
-          "highlights": [
-            "AI & ML: LLM Orchestration (OpenAI, Gemini, Anthropic), Local and Remote GPU based inference (vLLM), Voice Pipelines, Vector Databases, Embeddings, Semantic Search, AI-native development",
-            "Interactive Applications: Unity 3D (C#), VR Development.",
-            "Frontend Engineering: TypeScript, React.js, Web Components, TailwindCSS, Three.js, Vite",
-            "Backend Engineering: Python, Java, MySQL/PostgreSQL, FastAPI, REST API/WebSockets, Event-Driven Architecture, Playwright (web scraping)",
-            "Infrastructure: AWS(EKS, EC2, S3, Lambda, RDS, Route53, SQS/SNS), Kubernetes/Docker, Observability Stack (ELK, Prometheus, Grafana), CI/CD (Github Actions, CircleCI), Redis"
-          ]
+          "label": "AI & ML",
+          "description": "LLM orchestration (OpenAI, Gemini, Anthropic), local and remote GPU inference (vLLM), voice pipelines, vector databases, embeddings, semantic search, AI-assisted development"
+        },
+        {
+          "label": "Interactive applications",
+          "description": "Unity 3D (C#), virtual reality development"
+        },
+        {
+          "label": "Frontend engineering",
+          "description": "TypeScript, React, Web Components, Tailwind CSS, Three.js, Vite"
+        },
+        {
+          "label": "Backend engineering",
+          "description": "Python, Java, MySQL, PostgreSQL, FastAPI, REST APIs, WebSockets, event-driven architecture, web scraping with Playwright"
+        },
+        {
+          "label": "Infrastructure",
+          "description": "AWS (EKS, EC2, S3, Lambda, RDS, Route 53, SQS, SNS), Kubernetes, Docker, ELK, Prometheus, Grafana, GitHub Actions, CircleCI, Redis"
         }
       ]
     },
     {
+      "id": "projects",
+      "kind": "projects",
       "title": "Projects",
       "items": [
         {
-          "company": "",
+          "id": "jobscout",
           "role": "JobScout",
-          "period": "",
-          "description": "Full-stack intelligent system that automatically scrapes job listings from multiple platforms, extracts structured data using local LLMs (Ollama), and matches opportunities to user resumes using semantic vector search (pgvector).",
+          "featured": true,
+          "description": "JobScout ranks job listings against a résumé and sends a digest of the strongest matches. Local language models extract job requirements, and vector search compares them with a candidate’s skills.",
+          "links": [
+            {
+              "label": "github.com/sahnsookyung/JobScout",
+              "href": "https://github.com/sahnsookyung/JobScout"
+            }
+          ],
+          "stack": [
+            "Python",
+            "FastAPI",
+            "React",
+            "PostgreSQL (pgvector)",
+            "Redis",
+            "Ollama",
+            "Docker",
+            "SQLAlchemy"
+          ],
           "highlights": [
-            "<a href='https://github.com/sahnsookyung/JobScout' target='_blank'>github.com/sahnsookyung/JobScout</a>",
-            "ETL pipeline with concurrent job ingestion, extraction, facet analysis, and embedding generation",
-            "Semantic matching engine using vector similarity between resume skills and job requirements",
-            "Fit/want scoring system to evaluate job alignment",
-            "Web dashboard (FastAPI + React) for browsing matches, viewing stats, and configuring alerts",
-            "Async notification system with Redis queue for Discord/email digests",
-            "Pipeline orchestration with preemption logic for concurrent execution",
-            "Tech Stack: Python, FastAPI, React, PostgreSQL (pgvector), Redis, Ollama, Docker, SQLAlchemy"
+            "Built a pipeline for concurrent job collection, extraction, facet analysis and embedding generation, with preemption for competing tasks.",
+            "Used Ollama to extract structured listings and pgvector for semantic matching. Scored both qualification fit and personal preference.",
+            "Built a FastAPI and React dashboard for browsing matches, viewing statistics and setting up alerts. Queued Discord and email digests through Redis."
           ]
         },
         {
-          "company": "",
+          "id": "points-api-pos-demo",
           "role": "Points API & POS Demo",
-          "period": "",
-          "description": "Transactional loyalty-points API with a companion point-of-sale simulator for exploring order awards, refunds, cancellations, customer identity, and shift reconciliation.",
+          "featured": true,
+          "description": "A loyalty points API and point-of-sale simulator for testing awards, refunds, cancellations, customer identity and shift reconciliation.",
+          "links": [
+            {
+              "label": "github.com/sahnsookyung/points-api",
+              "href": "https://github.com/sahnsookyung/points-api"
+            },
+            {
+              "label": "github.com/sahnsookyung/points-demo",
+              "href": "https://github.com/sahnsookyung/points-demo"
+            }
+          ],
+          "stack": [
+            "TypeScript",
+            "Fastify",
+            "TypeBox",
+            "Kysely",
+            "PostgreSQL",
+            "React",
+            "Vinext",
+            "Vitest",
+            "Docker"
+          ],
           "highlights": [
-            "<a href='https://github.com/sahnsookyung/points-api' target='_blank'>github.com/sahnsookyung/points-api</a>",
-            "<a href='https://github.com/sahnsookyung/points-demo' target='_blank'>github.com/sahnsookyung/points-demo</a>",
             "Designed an append-only points ledger with exact integer arithmetic, versioned earn rates, idempotent operations, and PostgreSQL locking to keep concurrent awards and reversals consistent.",
             "Built a React POS simulator that demonstrates duplicate delivery, safe retries after uncertain responses, customer identifier updates, and end-of-shift reconciliation against the API.",
-            "Generated OpenAPI contracts and consumer-owned TypeScript clients with drift checks, runtime response validation, and automated unit, API, and concurrency tests.",
-            "Tech Stack: TypeScript, Fastify, TypeBox, Kysely, PostgreSQL, React, Vinext, Vitest, Docker"
+            "Generated OpenAPI contracts and consumer-owned TypeScript clients with drift checks, runtime response validation, and automated unit, API, and concurrency tests."
           ]
         },
         {
-          "company": "",
+          "id": "japan-housing",
           "role": "Japan Housing",
-          "period": "",
+          "featured": false,
           "description": "Local housing research dashboard for comparing Japanese rental options by total stay cost, upfront cash, room requirements, and commute scenarios when the eventual work location is uncertain.",
+          "links": [
+            {
+              "label": "github.com/sahnsookyung/japan-housing",
+              "href": "https://github.com/sahnsookyung/japan-housing"
+            }
+          ],
+          "stack": [
+            "Python",
+            "HTTPX",
+            "SQLite",
+            "JavaScript",
+            "Leaflet",
+            "Google Routes API",
+            "pytest",
+            "uv"
+          ],
           "highlights": [
-            "<a href='https://github.com/sahnsookyung/japan-housing' target='_blank'>github.com/sahnsookyung/japan-housing</a>",
             "Built bounded listing collectors with resumable SQLite storage, cached requests, source provenance, and explicit handling of stale availability and incomplete fees.",
             "Created linked maps, ranked tables, room comparisons, and Pareto charts that distinguish verified options from provisional listings without inventing missing costs or transit times.",
-            "Modeled calendar-aware stay expenses separately from refundable deposits and upfront cash, with editable destination pins, cached Google Routes transit observations, and JSON/CSV exports.",
-            "Tech Stack: Python, HTTPX, SQLite, JavaScript, Leaflet, Google Routes API, pytest, uv"
+            "Modeled calendar-aware stay expenses separately from refundable deposits and upfront cash, with editable destination pins, cached Google Routes transit observations, and JSON/CSV exports."
           ]
         },
         {
-          "company": "",
+          "id": "auto-albamon",
           "role": "Auto Albamon",
-          "period": "",
+          "featured": false,
           "description": "Python job-discovery and reporting toolkit for Korean part-time work, combining listing verification, deduplication, pay and commute screening, and a local decision dashboard.",
+          "links": [
+            {
+              "label": "github.com/sahnsookyung/auto-albamon",
+              "href": "https://github.com/sahnsookyung/auto-albamon"
+            }
+          ],
+          "stack": [
+            "Python standard library",
+            "TOML",
+            "Kakao Maps API",
+            "Discord Webhooks",
+            "JSON/CSV",
+            "unittest"
+          ],
           "highlights": [
-            "<a href='https://github.com/sahnsookyung/auto-albamon' target='_blank'>github.com/sahnsookyung/auto-albamon</a>",
             "Built configurable Albamon and staffing-agency collection workflows that verify job details, group equivalent offers, and rank eligible shifts using base pay and observed commute information.",
             "Added cached Kakao transit lookups with shared quota accounting and request pacing, plus atomic report generation and process locks to keep overlapping refreshes consistent.",
-            "Created a linked map and ranked-table dashboard, Korean application-message reports, and Discord digests that track semantic changes to avoid resending unchanged listings.",
-            "Tech Stack: Python standard library, TOML, Kakao Maps API, Discord Webhooks, JSON/CSV, unittest"
+            "Created a linked map and ranked-table dashboard, Korean application-message reports, and Discord digests that track semantic changes to avoid resending unchanged listings."
           ]
         },
         {
-          "company": "",
+          "id": "dub-machine",
           "role": "Dub Machine",
-          "period": "",
+          "featured": false,
           "description": "Local dubbing workstation for Korean, English, and Japanese on Apple Silicon, combining segment editing, translation candidates, speech synthesis, consented voice conversion, and audio quality checks.",
+          "links": [
+            {
+              "label": "github.com/sahnsookyung/dub-machine",
+              "href": "https://github.com/sahnsookyung/dub-machine"
+            }
+          ],
+          "stack": [
+            "Python",
+            "FastAPI",
+            "React",
+            "TypeScript",
+            "Tauri",
+            "SQLite",
+            "FFmpeg",
+            "MLX/MPS",
+            "WaveSurfer.js"
+          ],
           "highlights": [
-            "<a href='https://github.com/sahnsookyung/dub-machine' target='_blank'>github.com/sahnsookyung/dub-machine</a>",
             "Built a staged pipeline with project-pinned model revisions, content-addressed artifacts, and a persistent SQLite queue that serializes heavy inference with progress reporting and cancellation.",
             "Created a React waveform and spectrogram editor with translation review, candidate listening, autosave, undo/redo, and a Tauri desktop shell backed by FastAPI.",
-            "Added duration-aware adaptation, FFmpeg timing correction, consent checks, and render provenance; real-actor perceptual validation remains pending.",
-            "Tech Stack: Python, FastAPI, React, TypeScript, Tauri, SQLite, FFmpeg, MLX/MPS, WaveSurfer.js"
+            "Added duration-aware adaptation, FFmpeg timing correction, consent checks, and render provenance; real-actor perceptual validation remains pending."
           ]
         },
         {
-          "company": "",
+          "id": "stonks-radar",
           "role": "Stonks Radar",
-          "period": "",
+          "featured": false,
           "description": "Bilingual Korean/English financial and geopolitical research dashboard with immutable public data snapshots and authenticated research and administration tools.",
+          "links": [
+            {
+              "label": "github.com/sahnsookyung/stonks-radar",
+              "href": "https://github.com/sahnsookyung/stonks-radar"
+            }
+          ],
+          "stack": [
+            "TypeScript",
+            "React",
+            "Elixir",
+            "Phoenix",
+            "Ecto",
+            "Oban",
+            "PostgreSQL",
+            "Valkey/Redis",
+            "Terraform",
+            "Docker"
+          ],
           "highlights": [
-            "<a href='https://github.com/sahnsookyung/stonks-radar' target='_blank'>github.com/sahnsookyung/stonks-radar</a>",
             "Separated the public React interface from ingestion and administration, serving versioned JSON snapshots while Phoenix manages authentication, role-based access, source review, and publication.",
             "Used PostgreSQL as canonical storage with Ecto and Oban for backend workflows, and Valkey/Redis for caching, locks, and provider rate counters.",
-            "Codified Cloudflare and OCI infrastructure in Terraform with CI deployment workflows, while keeping unavailable provider data visibly unavailable instead of substituting sample observations.",
-            "Tech Stack: TypeScript, React, Elixir, Phoenix, Ecto, Oban, PostgreSQL, Valkey/Redis, Terraform, Docker"
+            "Codified Cloudflare and OCI infrastructure in Terraform with CI deployment workflows, while keeping unavailable provider data visibly unavailable instead of substituting sample observations."
           ]
         },
         {
-          "company": "",
+          "id": "chordglyph",
           "role": "ChordGlyph",
-          "period": "",
+          "featured": false,
           "description": "Browser-based gesture instrument that uses webcam hand tracking to render playable music surfaces over live video and generate synth audio directly in the browser.",
+          "links": [
+            {
+              "label": "github.com/sahnsookyung/chordglyph",
+              "href": "https://github.com/sahnsookyung/chordglyph"
+            }
+          ],
+          "stack": [
+            "TypeScript",
+            "MediaPipe Hands",
+            "Web Audio",
+            "Tone.js",
+            "IndexedDB",
+            "Vite"
+          ],
           "highlights": [
-            "<a href='https://github.com/sahnsookyung/chordglyph' target='_blank'>github.com/sahnsookyung/chordglyph</a>",
             "Built multiple interaction modes including an on-camera piano keyboard with z-gated fingertip activation and a z-free circle mode for more stable performance on noisy webcam depth.",
             "Designed calibration and tuning workflows for per-hand depth gates, per-finger sensitivity, hover/press capture, and activation thresholds to make gesture input playable rather than purely experimental.",
-            "Added real-time debug overlays, persistence of user-tuned settings in IndexedDB, and browser audio routing controls for practical testing and repeated use.",
-            "Tech Stack: TypeScript, MediaPipe Hands, Web Audio, Tone.js, IndexedDB, Vite"
+            "Added real-time debug overlays, persistence of user-tuned settings in IndexedDB, and browser audio routing controls for practical testing and repeated use."
           ]
         },
         {
-          "company": "",
+          "id": "anki-maker-japanese",
           "role": "Anki Maker Japanese",
-          "period": "",
+          "featured": false,
           "description": "Local-first review workbench for turning Japanese workbook photos into Anki-ready CSV candidates through OCR, evidence-backed review, and human approval.",
+          "links": [
+            {
+              "label": "github.com/sahnsookyung/anki-maker-japanese",
+              "href": "https://github.com/sahnsookyung/anki-maker-japanese"
+            }
+          ],
+          "stack": [
+            "Python",
+            "FastAPI",
+            "Next.js",
+            "TypeScript",
+            "PaddleOCR",
+            "OCR-VL",
+            "uv",
+            "Playwright"
+          ],
           "highlights": [
-            "<a href='https://github.com/sahnsookyung/anki-maker-japanese' target='_blank'>github.com/sahnsookyung/anki-maker-japanese</a>",
             "Built a human-in-the-loop pipeline that uploads workbook pages, runs local PaddleOCR with optional OCR-VL and Korean OCR paths, and extracts vocabulary and multiple-choice study candidates.",
             "Created a review interface that shows visual OCR evidence beside editable candidates, supports rescanning field-level crops, tracks review state, and exports only trusted rows for Anki import.",
-            "Structured the system as a Next.js frontend with a FastAPI backend, OCR/extraction modules, benchmark tooling, and local-first runtime behavior that keeps generated artifacts disposable and auditable.",
-            "Tech Stack: Python, FastAPI, Next.js, TypeScript, PaddleOCR, OCR-VL, uv, Playwright"
+            "Structured the system as a Next.js frontend with a FastAPI backend, OCR/extraction modules, benchmark tooling, and local-first runtime behavior that keeps generated artifacts disposable and auditable."
           ]
         },
         {
-          "company": "",
+          "id": "colonizt",
           "role": "Colonizt",
-          "period": "",
+          "featured": false,
           "description": "Browser-first real-time resource-trading and route-building board-game prototype focused on deterministic multiplayer rules, server-authoritative state, replayability, and production-shaped deployment.",
+          "links": [
+            {
+              "label": "github.com/sahnsookyung/colonizt",
+              "href": "https://github.com/sahnsookyung/colonizt"
+            }
+          ],
+          "stack": [
+            "TypeScript",
+            "React",
+            "Fastify",
+            "WebSockets",
+            "PostgreSQL",
+            "Redis",
+            "Playwright",
+            "Vitest",
+            "Docker"
+          ],
           "highlights": [
-            "<a href='https://github.com/sahnsookyung/colonizt' target='_blank'>github.com/sahnsookyung/colonizt</a>",
             "Implemented multiplayer game flows with server-authoritative commands, WebSocket room state, reconnect/resync behavior, deterministic replay logs, and spectator/replay views.",
             "Modeled core gameplay systems including setup placement, roads, settlements, cities, development cards, robber movement, discard-on-7, Longest Road, and Largest Army.",
-            "Built a broader engineering platform around the game with bots, simulations, shared protocol schemas, PostgreSQL-backed persistence, optional Redis presence, and automated property, integration, end-to-end, and smoke testing.",
-            "Tech Stack: TypeScript, React, Fastify, WebSockets, PostgreSQL, Redis, Playwright, Vitest, Docker"
+            "Built a broader engineering platform around the game with bots, simulations, shared protocol schemas, PostgreSQL-backed persistence, optional Redis presence, and automated property, integration, end-to-end, and smoke testing."
           ]
         },
         {
-          "company": "",
+          "id": "llm-voice-chatbot",
           "role": "LLM Voice Chatbot",
-          "period": "",
+          "featured": false,
           "description": "An end-to-end local voice agent using Silero VAD, Faster-Whisper (STT), Ollama (LLM), and Kokoro TTS.",
+          "links": [
+            {
+              "label": "github.com/sahnsookyung/LLM-voice-chatbot",
+              "href": "https://github.com/sahnsookyung/LLM-voice-chatbot"
+            }
+          ],
+          "stack": [],
           "highlights": [
-            "<a href='https://github.com/sahnsookyung/LLM-voice-chatbot' target='_blank'>github.com/sahnsookyung/LLM-voice-chatbot</a>",
             "Streaming TTS playback and non-blocking audio capture; latency profiling to identify bottlenecks across STT/LLM inference and audio chunk boundaries.",
             "Sliding-window conversation history and prompt templating to control context growth across multi-turn chats.",
             "Quantized LLMs via Ollama (e.g., Gemma-3-27b GGUF) tuned for local memory/quality trade-offs."
           ]
         },
         {
-          "company": "",
-          "role": "Portfolio/Personal Website (sookyungahn.com)⁠",
-          "period": "",
-          "description": "An interactive single-screen portfolio website featuring a hand-drawn SVG landscape with clickable regions that trigger content overlays.",
+          "id": "portfolio-personal-website-sookyungahn-com",
+          "role": "Portfolio / Personal Website (sookyungahn.com)",
+          "featured": false,
+          "description": "An interactive portfolio that uses clickable regions in a hand-drawn landscape to reveal writing, travel photography and work experience.",
+          "links": [
+            {
+              "label": "github.com/sahnsookyung/jiko-shoukaisho-website",
+              "href": "https://github.com/sahnsookyung/jiko-shoukaisho-website"
+            }
+          ],
+          "stack": [
+            "TypeScript",
+            "HTML",
+            "CSS",
+            "SVG",
+            "Web Components",
+            "Vite"
+          ],
           "highlights": [
-            "<a href='https://github.com/sahnsookyung/jiko-shoukaisho-website' target='_blank'>github.com/sahnsookyung/jiko-shoukaisho-website</a>",
             "Interactive SVG landscape with dynamic overlays and responsive tooltips",
             "Multiple purpose-built content viewers (resume, photo gallery, timeline, thoughts)",
-            "Real-time Three.js particle system simulating gravitational lensing and \"waterfall\" effect from Korean words",
+            "SVG lens effect with a canvas-generated displacement map and a background of falling Korean characters",
             "Native Web Components architecture for modular, framework-less components",
-            "DOMPurify for security when sanitizing dynamically injected content",
-            "Tech Stack: TypeScript, HTML5, Tailwind CSS v4, Three.js, Web Components, Vite"
+            "DOMPurify for security when sanitizing dynamically injected content"
           ]
         }
       ]
