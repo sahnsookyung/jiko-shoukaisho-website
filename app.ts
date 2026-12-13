@@ -12,6 +12,14 @@ const dialog = document.querySelector<HTMLDialogElement>('#viewer')!;
 const viewer = new ContentViewer(dialog, dismiss);
 const effects = setupEffects(scene);
 let opener: Element | null = null;
+let highlighted: Element | undefined;
+
+function highlight(spot?: Element) {
+    if (highlighted === spot) return;
+    highlighted?.classList.remove('highlight');
+    highlighted = spot;
+    highlighted?.classList.add('highlight');
+}
 
 function updateEffects() {
     effects.pause(document.hidden || dialog.open || menu.open);
@@ -37,6 +45,7 @@ function dismiss() {
 
 function renderRoute() {
     const route = parseRoute(location.hash);
+    highlight();
     tooltip.hide();
     if (route) {
         menu.open = false;
@@ -80,6 +89,9 @@ painting.addEventListener('click', event => {
 for (const region of layer.children as HTMLCollectionOf<SVGGraphicsElement>) {
     const cfg = getContentConfig(region.id);
     if (!cfg) continue;
+    // The original SVG carries its ink on either the region or its child paths.
+    const ink = region.style.fill || region.querySelector('path')?.style.fill || 'currentColor';
+    region.style.setProperty('--spot-ink', ink);
     region.setAttribute('role', 'button');
     region.setAttribute('aria-label', cfg.label);
     region.setAttribute('tabindex', '0');
@@ -92,14 +104,20 @@ for (const region of layer.children as HTMLCollectionOf<SVGGraphicsElement>) {
         }
     });
     region.addEventListener('mouseenter', event => {
-        if (matchMedia('(hover:hover)').matches && !dialog.open && !menu.open) tooltip.show(cfg, event);
+        if (matchMedia('(hover: hover)').matches && !dialog.open && !menu.open) {
+            highlight(region);
+            tooltip.show(cfg, event, ink);
+        }
     });
     region.addEventListener('mousemove', event => tooltip.updatePosition(event));
-    region.addEventListener('mouseleave', () => tooltip.hide());
+    region.addEventListener('mouseleave', () => {
+        if (highlighted === region) highlight();
+        tooltip.hide();
+    });
     region.addEventListener('focus', () => {
         if (region.matches(':focus-visible') && !dialog.open) {
             const rect = region.getBoundingClientRect();
-            tooltip.show(cfg, { clientX: rect.left + rect.width / 2, clientY: rect.top });
+            tooltip.show(cfg, { clientX: rect.left + rect.width / 2, clientY: rect.top }, ink);
         }
     });
     region.addEventListener('blur', () => tooltip.hide());
@@ -108,15 +126,19 @@ for (const region of layer.children as HTMLCollectionOf<SVGGraphicsElement>) {
 // Preview the matching painted region from the menu without adding permanent pins.
 for (const link of menu.querySelectorAll<HTMLAnchorElement>('[data-spot]')) {
     const spot = document.getElementById(link.dataset.spot!)!;
-    const highlight = () => spot.classList.toggle('highlight',
-        menu.open && link.matches(':hover, :focus-visible'));
+    link.style.setProperty('--spot-ink', spot.style.getPropertyValue('--spot-ink'));
+    const preview = () => {
+        if (menu.open && link.matches(':focus-visible, :hover')) highlight(spot);
+        else if (highlighted === spot) highlight();
+    };
     for (const event of ['focus', 'blur', 'mouseenter', 'mouseleave']) {
-        link.addEventListener(event, highlight);
+        link.addEventListener(event, preview);
     }
 }
 
 menu.addEventListener('toggle', () => {
-    layer.querySelector('.highlight')?.classList.remove('highlight');
+    // A delayed toggle can arrive after the pointer has already entered the painting.
+    if (!menu.open && !highlighted?.matches(':hover')) highlight();
     if (menu.open) tooltip.hide();
     updateEffects();
 });

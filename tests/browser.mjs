@@ -4,6 +4,7 @@ import { chromium, webkit } from 'playwright';
 import { preview } from 'vite';
 import { checkGallery } from './gallery.mjs';
 import { checkReading } from './reading.mjs';
+import { checkExplore } from './explore.mjs';
 
 const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0 } });
 const base = server.resolvedUrls.local[0];
@@ -163,6 +164,7 @@ try {
             assert.notEqual(await colors(), dark);
             await checkReading(page, base);
             await checkDesktop(browser);
+            await checkExplore(browser, base);
             assert.deepEqual(errors, []);
             console.log(engine.name(), 'passed scene, modal, gallery, writing, timeline and résumé checks');
         } finally {

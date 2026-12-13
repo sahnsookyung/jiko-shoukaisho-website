@@ -7,11 +7,13 @@ export function renderHome(html, destinations, { overlay, scene, portrait }) {
     const profile = JSON.parse(readFileSync('public/content/resume.json', 'utf8'));
     const lid = overlay.match(/<path[^>]+id="laptop"[^>]+\sd="([^"]+)"/)?.[1];
     if (!lid) throw new Error("Laptop outline is missing from the painting");
-    const links = destinations.map(item => {
+    const groups = { profile: [], travel: [] };
+    for (const item of destinations) {
         const url = item.type === 'resume' ? '/resume/' : '#' + item.route;
-        const link = `<a href="${url}" data-spot="${item.id}">${escape(item.label)}</a>`;
-        return item.type === 'resume' ? link + '<a href="/resume/#projects">Projects</a>' : link;
-    });
+        const links = item.type === 'gallery' ? groups.travel : groups.profile;
+        links.push(`<a href="${url}" data-spot="${item.id}">${escape(item.label)}</a>`);
+        if (item.type === 'resume') links.push('<a href="/resume/#projects">Projects</a>');
+    }
     const socials = profile.links.map(link =>
         `<a href="${escape(link.url)}" target="_blank" rel="noopener noreferrer">${escape(link.platform)} ↗</a>`
     );
@@ -20,7 +22,8 @@ export function renderHome(html, destinations, { overlay, scene, portrait }) {
         .replaceAll('%%name%%', () => escape(profile.name))
         .replaceAll('%%role%%', () => escape(profile.title))
         .replace('%%cover%%', scene[1].url)
-        .replace('<!-- destinations -->', () => links.join('\n'))
+        .replace('<!-- profile -->', () => groups.profile.join('\n'))
+        .replace('<!-- travel -->', () => groups.travel.join('\n'))
         .replace('<!-- socials -->', () => socials.join('\n'))
         .replace('<!-- scene -->', () => `
             <picture>

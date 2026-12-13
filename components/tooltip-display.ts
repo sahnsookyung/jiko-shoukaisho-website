@@ -17,7 +17,7 @@ class TooltipDisplay extends HTMLElement {
                     background: #11100bf5; color: #f9f2dd; padding: 10px 15px; border-radius: 8px;
                     max-width: min(260px, 80vw); border: 1px solid #dac18e; font-size: 14px; }
                 :host(.visible) { visibility: visible; }
-                strong { font: 1.14rem Georgia, serif; color: var(--gold); }
+                strong { font: 1.14rem Georgia, serif; color: color-mix(in srgb, var(--spot-ink) 50%, white); }
                 span { display: block; margin-top: 2px; }
             </style>
             <strong></strong><span></span>`;
@@ -25,7 +25,8 @@ class TooltipDisplay extends HTMLElement {
         this.description = root.querySelector('span')!;
     }
 
-    show(cfg: ContentConfig, position: Position) {
+    show(cfg: ContentConfig, position: Position, ink: string) {
+        this.style.setProperty('--spot-ink', ink);
         this.label.textContent = cfg.label;
         this.description.textContent = cfg.description;
         this.classList.add('visible');

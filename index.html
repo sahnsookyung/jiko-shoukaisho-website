@@ -27,13 +27,32 @@
             <nav aria-label="Portfolio">
                 <strong>%%name%%</strong>
                 <p>%%role%%</p>
-                <div class="destinations"><!-- destinations --></div>
-                <div class="profiles"><!-- socials --></div>
-                <div id="effects" hidden>
-                    <button type="button" id="letters">Falling letters</button>
-                    <button type="button" id="lens">Pointer lens</button>
+                <div class="destinations">
+                    <section aria-labelledby="profile-heading">
+                        <h2 id="profile-heading">Profile</h2>
+                        <!-- profile -->
+                    </section>
+                    <section aria-labelledby="travel-heading">
+                        <h2 id="travel-heading">Travel</h2>
+                        <!-- travel -->
+                    </section>
                 </div>
+                <div class="profiles"><!-- socials --></div>
             </nav>
+            <div id="effects" role="group" aria-label="Visual effects" hidden>
+                <button type="button" id="letters" aria-label="Falling letters" aria-pressed="false">
+                    <svg viewBox="0 0 28 28" aria-hidden="true">
+                        <path d="M4 4h7c0 5-2 8-7 10M15 3v12m0-7h4M7 18v4m5-4v7m5-7v2m5-8v11m-3-3 3 3 3-3"/>
+                    </svg>
+                </button>
+                <button type="button" id="lens" aria-label="Gravitational lens" aria-pressed="false">
+                    <svg viewBox="0 0 28 28" aria-hidden="true">
+                        <circle cx="14" cy="14" r="6.5"/>
+                        <path d="M7.8 12C3.6 15 .7 18.9 2 20.4s7.9.3 14.2-3.6S27.4 9.1 26 7.6c-.9-1.2-4.1-.7-8 .8"/>
+                        <path d="M4 8A11.7 11.7 0 0 1 15 2.4M24 20a11.7 11.7 0 0 1-11 5.6"/>
+                    </svg>
+                </button>
+            </div>
         </details>
         <div class="scene"><!-- scene --></div>
         <tooltip-display aria-hidden="true"></tooltip-display>
