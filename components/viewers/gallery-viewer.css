@@ -180,11 +180,12 @@ button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
         --ink: #faf0db;
         --accent: var(--gold);
         color: var(--ink);
-        /* Equal side tracks keep the caption centered even for a single photo. */
+        /* Equal sides center the caption. One flexible track absorbs rounding
+           so the painted frame still spans the full gallery width. */
         grid-template:
             "image image image" auto
             "title caption controls" minmax(74px, auto)
-            / minmax(202px, 1fr) minmax(0, 3fr) minmax(202px, 1fr);
+            / max(202px, 20%) minmax(0, 1fr) max(202px, 20%);
         align-items: center;
         width: min(94vw, calc((100vh - 132px) * 1.79167));
         width: min(94vw, calc((100dvh - 132px) * 1.79167));
