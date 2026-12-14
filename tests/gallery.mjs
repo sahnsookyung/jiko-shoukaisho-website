@@ -12,6 +12,29 @@ async function checkCentered(gallery, selector = '.caption') {
     assert.ok(Math.abs(offset) < 1, `${selector} is ${offset}px off the photo center`);
 }
 
+async function checkDesktopLayout(gallery) {
+    await checkCentered(gallery);
+    const paper = await gallery.locator('.gallery').boundingBox();
+    const height = await gallery.evaluate(() => innerHeight);
+    assert.ok(Math.min(paper.y, height - paper.y - paper.height) >= height * .04 - 1,
+        'Keep the paper clear of the top and bottom of the screen');
+    const [frame, image, title, count, prev, next, caption] = await Promise.all(
+        ['.frame', '.photo img', '#album', '.count', 'button.prev', 'button.next', '.caption']
+            .map(selector => gallery.locator(selector).boundingBox())
+    );
+    assert.ok(title.y - paper.y >= 24 && paper.y + paper.height - caption.y - caption.height >= 24,
+        'Leave room above the album title and below the caption inside the paper');
+    assert.ok(title.y + title.height <= frame.y && count.y + count.height <= frame.y,
+        'The album name and counter should be above the artwork');
+    assert.ok(prev.x + prev.width + 5 <= image.x && next.x >= image.x + image.width + 5,
+        'Both arrows and their focus outlines must clear the photo');
+    for (const button of [prev, next]) {
+        assert.ok(Math.abs(button.y + button.height / 2 - image.y - image.height / 2) < 1);
+    }
+    assert.ok(caption.y >= frame.y + frame.height && Math.abs(caption.width - frame.width) < 1,
+        'Only the caption should occupy the full row below the frame');
+}
+
 export async function checkGallery(page, baseURL) {
     const gallery = page.locator('gallery-viewer');
     const photo = gallery.locator('.photo:not([aria-busy]) img');
@@ -28,13 +51,21 @@ export async function checkGallery(page, baseURL) {
     await checkCentered(gallery);
     await page.setViewportSize({ width: 1440, height: 900 });
     assert.ok(!await strip.isVisible());
-    await checkCentered(gallery);
+    await checkDesktopLayout(gallery);
     assert.ok(await gallery.locator('.caption').evaluate(el => {
         const paper = getComputedStyle(el.parentElement);
         const caption = getComputedStyle(el);
         return paper.backgroundColor !== 'rgba(0, 0, 0, 0)' && paper.colorScheme.includes('light')
             && parseFloat(caption.fontSize) >= 22;
     }), 'The desktop caption should be large and stay on the light camera paper in dark mode');
+    // Change the responsive image candidate while the next photo is loading.
+    await next.click();
+    await page.waitForURL(iceland + '2');
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await photo.waitFor();
+    await gallery.locator('button.prev').click();
+    await page.waitForURL(iceland + '1');
+    await photo.waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     const frame = await gallery.locator('.frame').elementHandle();
     const caption = await gallery.locator('.caption').innerText();
@@ -117,14 +148,11 @@ export async function checkGallery(page, baseURL) {
     assert.ok((await photo.boundingBox()).height >= 230);
 
     await page.setViewportSize({ width: 900, height: 600 });
-    await checkCentered(gallery);
+    await checkDesktopLayout(gallery);
     assert.ok(await gallery.locator('.caption').evaluate(el => {
-        const bounds = el.getBoundingClientRect();
-        const frame = el.parentElement.querySelector('.frame').getBoundingClientRect();
-        const controls = el.parentElement.querySelector('.controls').getBoundingClientRect();
         return parseFloat(getComputedStyle(el).fontSize) >= 18 && el.scrollHeight <= el.clientHeight + 1
-            && bounds.top >= frame.bottom && bounds.right <= controls.left && bounds.bottom <= innerHeight;
-    }), 'Long captions should fit below the artwork and clear the buttons on small laptops');
+            && el.getBoundingClientRect().bottom <= innerHeight;
+    }), 'Long captions should fit below the artwork on small laptops');
 
     await page.setViewportSize({ width: 320, height: 568 });
     assert.ok(!await strip.isVisible());
@@ -149,6 +177,7 @@ export async function checkGallery(page, baseURL) {
     await gallery.locator('.show-edges').waitFor({ state: 'detached' });
     await page.setViewportSize({ width: 1280, height: 720 });
     await checkCentered(gallery);
+    assert.ok(!await next.isVisible() && !await counter.isVisible(), 'Single photos need no desktop controls');
     assert.ok(await gallery.locator('.frame').evaluate(el =>
         getComputedStyle(el).backgroundImage.includes('camera-viewfinder')));
     assert.equal(await stage.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');

@@ -187,8 +187,8 @@ class GalleryViewer extends HTMLElement {
         this.pending = undefined;
     }
 
-    // Keep the frame, controls and focused button mounted while the next image decodes.
-    async render(): Promise<void> {
+    // Keep the frame, controls and focused button mounted while the next image loads.
+    render(): void {
         this.cancelLoad();
         const current = this.images[this.index];
         const photo = this.get('.photo');
@@ -223,29 +223,27 @@ class GalleryViewer extends HTMLElement {
         image.draggable = false;
         image.width = current.width;
         image.height = current.height;
+
+        // A resize can change the srcset candidate and reject decode() even
+        // when the replacement loads successfully. Follow the image's events.
+        const finish = (loaded: boolean) => {
+            if (this.pending !== image) return;
+            this.pending = undefined;
+            image.onload = image.onerror = null;
+            if (loaded) photo.replaceChildren(image);
+            else photo.replaceChildren();
+            status.textContent = loaded ? '' : 'Unable to load this photo.';
+            retry.hidden = loaded;
+            this.fitCameraEdges();
+            photo.removeAttribute('aria-busy');
+        };
+        image.onload = () => finish(true);
+        image.onerror = () => finish(false);
         if (current.srcset) {
             image.sizes = '(min-width: 900px) and (min-height: 600px) 70vw, 100vw';
             image.srcset = current.srcset;
         }
         image.src = current.src;
-
-        try {
-            await image.decode();
-            if (this.pending !== image) return;
-            photo.replaceChildren(image);
-            status.textContent = '';
-        } catch {
-            if (this.pending !== image) return;
-            photo.replaceChildren();
-            status.textContent = 'Unable to load this photo.';
-            retry.hidden = false;
-        } finally {
-            if (this.pending === image) {
-                this.fitCameraEdges();
-                this.pending = undefined;
-                photo.removeAttribute('aria-busy');
-            }
-        }
     }
 }
 

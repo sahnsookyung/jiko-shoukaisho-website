@@ -243,18 +243,23 @@ button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
         color: var(--ink);
         container-type: inline-size;
         isolation: isolate;
-        /* Equal sides center the caption. One flexible track absorbs rounding
-           so the painted frame still spans the full gallery width. */
+        /* Center the arrows in the paper between the camera markings
+           and the photo. The artwork and caption span all three columns. */
         grid-template:
+            "title title title" minmax(44px, auto)
             "image image image" auto
-            "title caption controls" minmax(68px, auto)
-            / max(182px, 18%) minmax(0, 1fr) max(182px, 18%);
+            "caption caption caption" minmax(52px, auto)
+            / 26.5% minmax(0, 1fr) 26.5%;
         align-items: center;
-        width: min(94vw, calc((100vh - 132px) * 1.79167));
-        width: min(94vw, calc((100dvh - 132px) * 1.79167));
+        /* Leave at least 4% above and below the paper. Reserve the title,
+           two caption lines and both paper margins before sizing the camera. */
+        --paper-padding: clamp(14px, 2.5vh, 36px);
+        --vertical-space: calc(44px + 60px + 8px + 2 * var(--paper-padding));
+        width: min(94vw, calc((92vh - var(--vertical-space)) * 2752 / 1536));
+        width: min(94vw, calc((92dvh - var(--vertical-space)) * 2752 / 1536));
         max-width: var(--frame-limit);
         height: auto;
-        padding: 0 0 6px;
+        padding: var(--paper-padding) 0 calc(var(--paper-padding) + 8px);
     }
 
     .frame {
@@ -263,28 +268,55 @@ button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
         background: var(--camera) center / contain no-repeat;
     }
 
-    /* Reflect just the unmarked paper at the bottom, fading out the seam. */
-    .gallery::before {
+    /* Extend the unmarked edges of the paper into the title and caption. */
+    .gallery::before, .gallery::after {
         content: '';
-        grid-row: 2;
-        grid-column: 1 / -1;
-        align-self: start;
-        height: 1.5cqw;
-        background: var(--camera) center bottom / 100% auto no-repeat;
+        height: min(1.5cqw, 44px);
+        background: var(--camera) center / 100% auto no-repeat;
         transform: scaleY(-1);
-        mask-image: linear-gradient(transparent, black);
         z-index: -1;
     }
-
-    .viewfinder { inset: 17% 13%; }
-    header { display: flex; gap: 8px; padding: 8px 0 8px 20px; }
-    h2 { font-size: 1.0625rem; }
-    .caption {
-        font: clamp(1.125rem, 1.8cqw, 1.5rem)/1.25 Georgia, serif;
-        margin: 0;
-        padding: 0 12px;
-        max-height: 112px;
+    .gallery::before {
+        grid-area: title;
+        align-self: end;
+        background-position: center top;
+        mask-image: linear-gradient(black, transparent);
     }
-    .controls { justify-self: end; padding: 0 20px 0 0; gap: 8px; }
-    .count { min-width: 6.4ch; }
+    .gallery::after {
+        grid-area: caption;
+        align-self: start;
+        background-position: center bottom;
+        mask-image: linear-gradient(transparent, black);
+    }
+
+    .viewfinder { inset: 17%; }
+    header { display: flex; justify-content: center; gap: 9px; min-height: 0; padding: 4px 6rem 0; }
+    h2 { font: clamp(1.25rem, 2cqw, 1.625rem)/1.25 Georgia, serif; }
+    .caption {
+        font: clamp(1.125rem, 2.05cqw, 1.5rem)/1.25 Georgia, serif;
+        margin: 0;
+        padding: 0 4%;
+        min-height: 2.5em;
+        max-height: 112px;
+        align-content: safe center;
+    }
+    .controls { display: contents; }
+    .controls::part(previous), .controls::part(next) {
+        grid-row: 2;
+        place-self: center;
+        z-index: 1;
+        width: clamp(44px, 4cqw, 52px);
+        height: clamp(44px, 4cqw, 52px);
+    }
+    .controls::part(previous) { grid-column: 1; }
+    .controls::part(next) { grid-column: 3; }
+    .count {
+        grid-area: title;
+        justify-self: end;
+        margin-right: 3%;
+        padding-top: 4px;
+        min-width: 0;
+        white-space: nowrap;
+        color: var(--accent);
+    }
 }
