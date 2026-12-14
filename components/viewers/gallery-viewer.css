@@ -235,33 +235,56 @@ button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 
 @media (min-width: 900px) and (min-height: 600px) and (forced-colors: none) {
     .gallery {
-        /* Leave the painted paper visible right up to the photograph. */
-        background: transparent;
-        --ink: #faf0db;
-        --accent: var(--gold);
+        /* The caption and controls share the viewfinder's paper in either theme. */
+        background: #eee9d9;
+        color-scheme: only light;
+        --ink: #211d17;
+        --accent: #74451f;
         color: var(--ink);
+        container-type: inline-size;
+        isolation: isolate;
         /* Equal sides center the caption. One flexible track absorbs rounding
            so the painted frame still spans the full gallery width. */
         grid-template:
             "image image image" auto
-            "title caption controls" minmax(74px, auto)
-            / max(202px, 20%) minmax(0, 1fr) max(202px, 20%);
+            "title caption controls" minmax(68px, auto)
+            / max(182px, 18%) minmax(0, 1fr) max(182px, 18%);
         align-items: center;
         width: min(94vw, calc((100vh - 132px) * 1.79167));
         width: min(94vw, calc((100dvh - 132px) * 1.79167));
         max-width: var(--frame-limit);
         height: auto;
-        padding: 0;
+        padding: 0 0 6px;
     }
 
     .frame {
         width: 100%;
         aspect-ratio: 2752 / 1536;
-        background: #eee9d9 var(--camera) center / contain no-repeat;
+        background: var(--camera) center / contain no-repeat;
     }
 
-    .viewfinder { inset: 17% 13%; color: #261f19; color-scheme: only light; }
+    /* Reflect just the unmarked paper at the bottom, fading out the seam. */
+    .gallery::before {
+        content: '';
+        grid-row: 2;
+        grid-column: 1 / -1;
+        align-self: start;
+        height: 1.5cqw;
+        background: var(--camera) center bottom / 100% auto no-repeat;
+        transform: scaleY(-1);
+        mask-image: linear-gradient(transparent, black);
+        z-index: -1;
+    }
+
+    .viewfinder { inset: 17% 13%; }
     header { display: flex; gap: 8px; padding: 8px 0 8px 20px; }
-    .caption { max-height: 72px; margin: 8px 0; }
-    .controls { justify-self: end; padding: 0 16px; gap: 10px; }
+    h2 { font-size: 1.0625rem; }
+    .caption {
+        font: clamp(1.125rem, 1.8cqw, 1.5rem)/1.25 Georgia, serif;
+        margin: 0;
+        padding: 0 12px;
+        max-height: 112px;
+    }
+    .controls { justify-self: end; padding: 0 20px 0 0; gap: 8px; }
+    .count { min-width: 6.4ch; }
 }

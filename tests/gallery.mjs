@@ -29,6 +29,12 @@ export async function checkGallery(page, baseURL) {
     await page.setViewportSize({ width: 1440, height: 900 });
     assert.ok(!await strip.isVisible());
     await checkCentered(gallery);
+    assert.ok(await gallery.locator('.caption').evaluate(el => {
+        const paper = getComputedStyle(el.parentElement);
+        const caption = getComputedStyle(el);
+        return paper.backgroundColor !== 'rgba(0, 0, 0, 0)' && paper.colorScheme.includes('light')
+            && parseFloat(caption.fontSize) >= 22;
+    }), 'The desktop caption should be large and stay on the light camera paper in dark mode');
     await page.setViewportSize({ width: 390, height: 844 });
     const frame = await gallery.locator('.frame').elementHandle();
     const caption = await gallery.locator('.caption').innerText();
@@ -109,6 +115,16 @@ export async function checkGallery(page, baseURL) {
     assert.ok(await gallery.locator('.caption').evaluate(el => el.scrollHeight <= el.clientHeight + 1),
         'A three-line caption should fit without a nested scroll');
     assert.ok((await photo.boundingBox()).height >= 230);
+
+    await page.setViewportSize({ width: 900, height: 600 });
+    await checkCentered(gallery);
+    assert.ok(await gallery.locator('.caption').evaluate(el => {
+        const bounds = el.getBoundingClientRect();
+        const frame = el.parentElement.querySelector('.frame').getBoundingClientRect();
+        const controls = el.parentElement.querySelector('.controls').getBoundingClientRect();
+        return parseFloat(getComputedStyle(el).fontSize) >= 18 && el.scrollHeight <= el.clientHeight + 1
+            && bounds.top >= frame.bottom && bounds.right <= controls.left && bounds.bottom <= innerHeight;
+    }), 'Long captions should fit below the artwork and clear the buttons on small laptops');
 
     await page.setViewportSize({ width: 320, height: 568 });
     assert.ok(!await strip.isVisible());
